@@ -364,7 +364,12 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const result = await proxyApi(target);
-      res.writeHead(result.status, { 'Content-Type': 'application/json' });
+      const headers = { 'Content-Type': 'application/json' };
+      // Let the browser honour upstream throttling instead of retrying blindly.
+      if (result.status === 429 && result.headers && result.headers['retry-after']) {
+        headers['Retry-After'] = result.headers['retry-after'];
+      }
+      res.writeHead(result.status, headers);
       res.end(result.body);
     } catch (err) {
       res.writeHead(502, { 'Content-Type': 'application/json' });

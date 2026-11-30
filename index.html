@@ -114,7 +114,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden md:block text-right text-xs hdr-meta leading-tight">
-          <div>v5.3.1</div>
+          <div>v5.3.2</div>
           <div>Data Lake EUDAMED</div>
         </div>
         <div class="relative flex items-center">
@@ -239,6 +239,12 @@
             </button>
           </div>
         </div>
+        <div class="fallback-warning hidden mb-3">
+          <div class="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 flex items-start gap-3">
+            <svg class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 9v4m0 4h.01"></path><path d="M10.29 3.86 1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+            <p data-i18n="warning.fallback" class="text-sm text-yellow-900 leading-relaxed"></p>
+          </div>
+        </div>
         <div id="batch-progress" class="hidden">
           <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-3">
             <div class="flex items-center justify-between mb-2">
@@ -251,6 +257,13 @@
             <div id="batch-log" class="mt-2 text-xs text-blue-600 max-h-20 overflow-y-auto"></div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="fallback-warning hidden mb-3 fade-in">
+      <div class="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 flex items-start gap-3">
+        <svg class="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 9v4m0 4h.01"></path><path d="M10.29 3.86 1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+        <p data-i18n="warning.fallback" class="text-sm text-yellow-900 leading-relaxed"></p>
       </div>
     </div>
 
@@ -331,8 +344,8 @@
 
   </main>
 
-  <!-- Floating bug report button -->
-  <button type="button" onclick="openReportModal()" data-i18n-title="report.title" title="Report a bug" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl shadow-blue-900/25 hover:shadow-blue-900/40 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
+  <!-- Floating bug report button (disabled) -->
+  <button type="button" onclick="openReportModal()" data-i18n-title="report.title" title="Report a bug" class="fixed bottom-5 right-5 z-40 hidden items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl shadow-blue-900/25 hover:shadow-blue-900/40 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
       <path d="M12 8v4m0 4h.01"></path>
       <path d="M12 2a7 7 0 00-7 7v3a7 7 0 0014 0V9a7 7 0 00-7-7z"></path>
@@ -437,9 +450,10 @@
   </div>
 
   <script>
-    var APP_VERSION = 'v5.3.1';
+    var APP_VERSION = 'v5.3.2';
+    var REPORT_ENABLED = false; // Bug-report UI disabled; server endpoint kept for later.
     var LS_CHANGELOG_KEY = 'eudamed_changelog_viewed';
-    var CHANGELOG_VERSIONS = ['v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
+    var CHANGELOG_VERSIONS = ['v5.3.2', 'v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
 
     // UI translations only. EUDAMED coded values, Yes/No and API language stay unchanged.
     var LS_LANG = 'eudamed_lang';
@@ -531,6 +545,9 @@
         'msg.enterSrn': 'Introduce un SRN o selecciona un campo de b\u00fasqueda.',
         'msg.enterValue': 'Introduce un valor para buscar.',
         'msg.downloading': 'Descargando datos de EUDAMED...',
+        'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
+        'warning.rateLimit': 'En espera de la API p\u00fablica de EUDAMED: faltan {n} segundos. No se est\u00e1n enviando nuevas solicitudes.',
+        'msg.uiRateLimit': 'La API p\u00fablica de EUDAMED est\u00e1 limitando el acceso autom\u00e1tico (HTTP 429). Espera {n} segundos e int\u00e9ntalo de nuevo.',
         'msg.gettingAddress': 'Obteniendo direcci\u00f3n registrada...',
         'msg.gettingOperator': 'Obteniendo informaci\u00f3n del operador econ\u00f3mico...',
         'msg.gettingOperators': 'Obteniendo informaci\u00f3n de operadores econ\u00f3micos...',
@@ -655,6 +672,9 @@
         'msg.enterSrn': 'Enter an SRN or select a search field.',
         'msg.enterValue': 'Enter a value to search for.',
         'msg.downloading': 'Downloading data from EUDAMED...',
+        'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
+        'warning.rateLimit': 'Waiting for the EUDAMED public API: {n} seconds remaining. No new requests are being sent.',
+        'msg.uiRateLimit': 'The EUDAMED public API is limiting automated access (HTTP 429). Wait {n} seconds and try again.',
         'msg.gettingAddress': 'Retrieving registered address...',
         'msg.gettingOperator': 'Retrieving economic operator information...',
         'msg.gettingOperators': 'Retrieving economic operators information...',
@@ -779,6 +799,9 @@
         'msg.enterSrn': 'Introduza um SRN ou selecione um campo de pesquisa.',
         'msg.enterValue': 'Introduza um valor para pesquisar.',
         'msg.downloading': 'A transferir dados da EUDAMED...',
+        'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
+        'warning.rateLimit': 'A aguardar a API p\u00fablica da EUDAMED: faltam {n} segundos. N\u00e3o est\u00e3o a ser enviados novos pedidos.',
+        'msg.uiRateLimit': 'A API p\u00fablica da EUDAMED est\u00e1 a limitar o acesso autom\u00e1tico (HTTP 429). Aguarde {n} segundos e tente novamente.',
         'msg.gettingAddress': 'A obter morada registada...',
         'msg.gettingOperator': 'A obter informa\u00e7\u00f5es do operador econ\u00f3mico...',
         'msg.gettingOperators': 'A obter informa\u00e7\u00f5es dos operadores econ\u00f3micos...',
@@ -910,6 +933,24 @@
     var batchConfig = { autoUpper: false, autoUpperSilent: false, autoDedup: false, autoDedupSilent: false, parallel: true };
     var BATCH_MS = 200;
     var PROXY = '/api/proxy?url=';
+    var DATA_API_BASE = 'https://api.datalake.sante.service.ec.europa.eu/eudamed';
+    var UI_API_BASE = 'https://ec.europa.eu/tools/eudamed/api';
+    var deviceSource = 'data'; // 'data' = Public Data API, 'ui' = public web API (fallback)
+    var OFFICIAL_RECHECK_MS = 5 * 60 * 1000;
+    var lastOfficialCheck = 0;
+    var UI_PAGE_SIZE = 100;
+    var UI_DELAY_MS = 1500;
+    var MAX_UI_PAGES = 20;
+    var uiChain = Promise.resolve();
+    var uiCache = {};
+    var basicDetailVariant = {};
+    var uiBlockedUntil = 0;
+    var FIELD_TO_UI = {
+      REFERENCE: 'reference',
+      BASIC_UDI: 'basicUdi',
+      PRIMARY_DI: '', // not filterable server-side: filtered locally
+      DEVICE_MODEL: 'deviceModel'
+    };
     var manufacturerAddress = '';
     var batchSrnList = [];
     var batchResults = [];
@@ -930,7 +971,21 @@
         '-154': 'AIMDD / Class I (legacy)',
         '-155': 'IVD Annex II List A', '-156': 'IVD Annex II List B',
         '-157': 'IVD General', '-219': 'IVD devices for self-testing',
-        '-199': 'Class A', '-200': 'Class B', '-201': 'Class C', '-202': 'Class D'
+        '-199': 'Class A', '-200': 'Class B', '-201': 'Class C', '-202': 'Class D',
+        // codes returned by the public web API (Data API uses the numeric IDs above)
+        'refdata.risk-class.class-i': 'Class I',
+        'refdata.risk-class.class-iia': 'Class IIa',
+        'refdata.risk-class.class-iib': 'Class IIb',
+        'refdata.risk-class.class-iii': 'Class III',
+        'refdata.risk-class.class-a': 'Class A',
+        'refdata.risk-class.class-b': 'Class B',
+        'refdata.risk-class.class-c': 'Class C',
+        'refdata.risk-class.class-d': 'Class D',
+        'refdata.risk-class.aimdd': 'AIMDD / Class I (legacy)',
+        'refdata.risk-class.ivd-general': 'IVD General',
+        'refdata.risk-class.ivd-annex-ii-list-a': 'IVD Annex II List A',
+        'refdata.risk-class.ivd-annex-ii-list-b': 'IVD Annex II List B',
+        'refdata.risk-class.ivd-devices-self-testing': 'IVD devices for self-testing'
       },
       DEVICE_STATUS_TYPE_ID: {
         '-11': 'On the EU market', '-12': 'No longer placed on the EU market',
@@ -964,25 +1019,80 @@
     async function fetchActorInfo(srn, signal, items) {
       if (fetchActorCache[srn]) return fetchActorCache[srn];
       if (!items) items = rawItems;
+      var result = { vat: '', eori: '', tradeRegister: '' };
+      // VAT is available from the Data API even when the web API is throttled.
+      try {
+        var official = await fetchRetry(DATA_API_BASE + '/actors?ACTOR_ID=' +
+          encodeURIComponent(srn) + '&format=json&api-version=v1.0', signal);
+        var a = official && official.value && official.value[0];
+        if (a) result.vat = a.EUROPEAN_VAT_NUMBER || '';
+      } catch (e) { /* web API fallback below */ }
+
+      // The web API calls below are only needed by the optional operator
+      // columns; avoid spending rate-limit budget when they are not visible.
+      var wantsExtras = selectedExtra.indexOf('__VAT') !== -1 ||
+        selectedExtra.indexOf('__EORI') !== -1 ||
+        selectedExtra.indexOf('__TRADE_REGISTER') !== -1;
+      if (!wantsExtras) return result;
+
       try {
         var item = null;
+        var basicId = '';
+        var useUiDetail = deviceSource === 'ui';
         for (var i = 0; i < items.length; i++) {
-          if (items[i].MF_SRN === srn && items[i].BASIC_UDI_DATA_UUID) { item = items[i]; break; }
+          var cand = items[i];
+          if (cand.MF_SRN !== srn) continue;
+          // Official /udi rows use the uppercase Data API key; UI fallback
+          // rows use the camelCase keys from the public web API.
+          basicId = useUiDetail
+            ? (cand.basicUdiDiDataUuid || cand.basicUdiDiDataUlid)
+            : (cand.BASIC_UDI_DATA_UUID || cand.basicUdiDiDataUuid || cand.basicUdiDiDataUlid);
+          if (basicId) { item = cand; break; }
         }
-        if (!item) return null;
-        var basicData = await fetchRetry('https://ec.europa.eu/tools/eudamed/api/devices/basicUdiData/' + item.BASIC_UDI_DATA_UUID + '?languageIso2Code=en', signal);
-        var mfgUuid = basicData && basicData.manufacturer && basicData.manufacturer.uuid;
-        if (!mfgUuid) return null;
-        var actorData = await fetchRetry('https://ec.europa.eu/tools/eudamed/api/actors/' + mfgUuid + '/publicInformation?languageIso2Code=en', signal);
-        var view = actorData && actorData.actorDataPublicView;
-        var result = {
-          vat: view ? (view.europeanVatNumber || '') : '',
-          eori: view ? (view.eori || '') : '',
-          tradeRegister: view ? (view.tradeRegister || '') : ''
-        };
-        fetchActorCache[srn] = result;
-        return result;
-      } catch (e) { return null; }
+        if (!item) return result.vat ? result : null;
+        // This detail already contains the full manufacturer actor, so a
+        // second call is only needed when EORI or the trade register are
+        // missing there.
+        var newUrl = UI_API_BASE + '/devices/basicUdiData/udiDiData/' +
+          encodeURIComponent(basicId) + '?languageIso2Code=en';
+        var oldUrl = UI_API_BASE + '/devices/basicUdiData/' +
+          encodeURIComponent(basicId) + '?languageIso2Code=en';
+        // Official rows match the documented short path; fallback rows match
+        // the longer path used by the UI bundle. The other variant stays as a
+        // 404-only fallback, remembered per source + id to avoid repeating it.
+        var cacheKey = deviceSource + '|' + basicId;
+        var start = basicDetailVariant[cacheKey];
+        if (start === undefined) start = useUiDetail ? 0 : 1;
+        var urls = start === 0 ? [newUrl, oldUrl] : [oldUrl, newUrl];
+        var basicData = null;
+        for (var u = 0; u < urls.length; u++) {
+          try {
+            basicData = await uiFetch(urls[u], signal);
+            basicDetailVariant[cacheKey] = u === 0 ? start : 1 - start;
+            break;
+          } catch (e) {
+            if (e.status !== 404 || u === urls.length - 1) throw e;
+          }
+        }
+        var actor = basicData && basicData.manufacturer;
+        var view = actor && (actor.actorDataPublicView || actor);
+        if (!view) return result.vat ? result : null;
+        if (view.europeanVatNumber) result.vat = view.europeanVatNumber;
+        result.eori = view.eori || '';
+        result.tradeRegister = view.tradeRegister || '';
+        var mfgUuid = view.uuid;
+        if (mfgUuid && (!result.eori || !result.tradeRegister)) {
+          var actorData = await uiFetch(UI_API_BASE + '/actors/' + mfgUuid + '/publicInformation?languageIso2Code=en', signal);
+          var actorView = actorData && actorData.actorDataPublicView;
+          if (actorView) {
+            if (actorView.europeanVatNumber) result.vat = actorView.europeanVatNumber;
+            result.eori = actorView.eori || '';
+            result.tradeRegister = actorView.tradeRegister || '';
+          }
+        }
+      } catch (e) { /* keep whatever the Data API provided */ }
+      fetchActorCache[srn] = result;
+      return result;
     }
 
     function translateField(key, val, item) {
@@ -1010,25 +1120,44 @@
     }
 
     async function fetchAddress(srn) {
+      manufacturerAddress = '';
+      // The Data API actors endpoint is still live and is not rate-limited.
       try {
-        var url = 'https://ec.europa.eu/tools/eudamed/api/eos?page=0&pageSize=1&size=1&sort=srn,ASC&sort=versionNumber,DESC&languageIso2Code=en&srn=' + encodeURIComponent(srn);
-        var data = await fetchRetry(url, abortCtrl.signal);
+        var official = await fetchRetry(DATA_API_BASE + '/actors?ACTOR_ID=' +
+          encodeURIComponent(srn) + '&format=json&api-version=v1.0', abortCtrl.signal);
+        var a = official && official.value && official.value[0];
+        if (a) {
+          var parts = [];
+          if (a.ACT_ADDR_STREET_NAME) parts.push(a.ACT_ADDR_STREET_NAME);
+          if (a.ACT_ADDR_BUILDING_NUMBER) parts.push(a.ACT_ADDR_BUILDING_NUMBER);
+          if (a.ACT_ADDR_POST_BOX) parts.push('P.O. Box ' + a.ACT_ADDR_POST_BOX);
+          if (a.ACT_ADDR_POSTAL_ZONE) parts.push(a.ACT_ADDR_POSTAL_ZONE);
+          if (a.ACT_ADDR_CITY_NAME) parts.push(a.ACT_ADDR_CITY_NAME);
+          if (a.ACT_ADDR_COUNTRY_NAME) parts.push(a.ACT_ADDR_COUNTRY_NAME);
+          manufacturerAddress = parts.join(', ');
+          if (manufacturerAddress) return;
+        }
+      } catch (e) { /* fall back to the public web API */ }
+
+      try {
+        var url = UI_API_BASE + '/eos?page=0&pageSize=1&size=1&sort=srn,ASC&sort=versionNumber,DESC&languageIso2Code=en&srn=' + encodeURIComponent(srn);
+        var data = await uiFetch(url, abortCtrl.signal);
         var items = (data && data.content) ? data.content : [];
         if (items.length > 0) {
-          var a = items[0];
-          if (a.geographicalAddress) {
-            manufacturerAddress = a.countryName
-              ? a.geographicalAddress + ', ' + a.countryName
-              : a.geographicalAddress;
+          var b = items[0];
+          if (b.geographicalAddress) {
+            manufacturerAddress = b.countryName
+              ? b.geographicalAddress + ', ' + b.countryName
+              : b.geographicalAddress;
           } else {
-            var parts = [];
-            if (a.streetName) parts.push(a.streetName);
-            if (a.buildingNumber) parts.push(a.buildingNumber);
-            if (a.postbox) parts.push('P.O. Box ' + a.postbox);
-            if (a.postalZone) parts.push(a.postalZone);
-            if (a.cityName) parts.push(a.cityName);
-            if (a.countryName) parts.push(a.countryName);
-            manufacturerAddress = parts.join(', ');
+            var parts2 = [];
+            if (b.streetName) parts2.push(b.streetName);
+            if (b.buildingNumber) parts2.push(b.buildingNumber);
+            if (b.postbox) parts2.push('P.O. Box ' + b.postbox);
+            if (b.postalZone) parts2.push(b.postalZone);
+            if (b.cityName) parts2.push(b.cityName);
+            if (b.countryName) parts2.push(b.countryName);
+            manufacturerAddress = parts2.join(', ');
           }
         }
       } catch (e) {
@@ -1108,6 +1237,31 @@
       document.getElementById('status-count').textContent = count || '';
     }
     function hideStatus() { document.getElementById('status-bar').classList.add('hidden'); }
+    function showFallbackWarning(msg) {
+      var bars = document.querySelectorAll('.fallback-warning');
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].classList.remove('hidden');
+        var p = bars[i].querySelector('[data-i18n="warning.fallback"]');
+        if (p) p.textContent = msg || t('warning.fallback');
+      }
+    }
+    function hideFallbackWarning() {
+      var bars = document.querySelectorAll('.fallback-warning');
+      for (var i = 0; i < bars.length; i++) {
+        bars[i].classList.add('hidden');
+        var p = bars[i].querySelector('[data-i18n="warning.fallback"]');
+        if (p) p.textContent = t('warning.fallback');
+      }
+    }
+    function handleUiRateLimit(err) {
+      var secs = err && err.retryAfter;
+      if (!secs || secs < 1) secs = 60;
+      uiBlockedUntil = Math.max(uiBlockedUntil, Date.now() + secs * 1000);
+      showFallbackWarning(t('warning.rateLimit', { n: secs }));
+    }
+    function uiWaitSeconds() {
+      return Date.now() < uiBlockedUntil ? Math.ceil((uiBlockedUntil - Date.now()) / 1000) : 0;
+    }
     function showError(msg) {
       document.getElementById('error-bar').classList.remove('hidden');
       document.getElementById('error-text').textContent = msg;
@@ -1144,7 +1298,15 @@
       if (!srn && !selectedField) { showError(t('msg.enterSrn')); return; }
       if (!srn && selectedField && !selectedValue) { showError(t('msg.enterValue')); return; }
 
+      var wait = uiWaitSeconds();
+      if (wait > 0 && deviceSource === 'ui') {
+        hideError();
+        showFallbackWarning(t('warning.rateLimit', { n: wait }));
+        return;
+      }
+
       hideError();
+      hideFallbackWarning();
       rawItems = [];
       results = [];
       manufacturerAddress = '';
@@ -1167,20 +1329,19 @@
     function stopSearch() { if (abortCtrl) abortCtrl.abort(); }
 
     async function search(srn) {
-      var baseUrl = 'https://api.datalake.sante.service.ec.europa.eu';
-      var nextUrl = baseUrl + '/eudamed/udi?MF_SRN=' +
-        encodeURIComponent(srn) + '&format=json&api-version=v1.0';
+      var query = { srn: srn };
+      var rateLimited = false;
 
       setLoading(t('msg.gettingAddress'));
       await fetchAddress(srn);
 
       try {
-        while (nextUrl) {
+        while (true) {
           if (!abortCtrl) break;
           showStatus(t('msg.downloading'), t('results.count', { n: results.length }));
-          var data = await fetchRetry(nextUrl, abortCtrl.signal);
-          var items = (data && data.value) ? data.value : [];
-          if (!items.length) break;
+          var page = await fetchDevicePage(query, abortCtrl.signal);
+          var items = page.items;
+          if (!page.scanned) break;
 
           if (rawItems.length === 0 && items.length > 0) {
             discoverFields(items[0]);
@@ -1189,17 +1350,15 @@
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             rawItems.push(it);
-            results.push(buildRow(srn, it));
+            results.push(buildRow(it.MF_SRN || srn, it));
           }
 
           renderTable();
-          setLoading(t('msg.recordsLoaded', { n: results.length, next: data.nextLink ? t('msg.nextPage') : t('status.processing') }));
+          setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
-          if (data.nextLink && data.nextLink !== '') {
-            var nl = data.nextLink;
-            if (nl.indexOf('http') !== 0) nl = baseUrl + (nl.charAt(0) === '/' ? '' : '/') + nl;
-            nextUrl = nl;
-            await sleep(BATCH_MS);
+          if (page.next) {
+            query.next = page.next;
+            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
           } else { break; }
         }
 
@@ -1210,6 +1369,10 @@
         }
         setTimeout(hideStatus, 3000);
       } catch (e) {
+        if (e.rateLimit) {
+          rateLimited = true;
+          showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
+        }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
@@ -1225,7 +1388,7 @@
       if (results.length > 0) {
         document.getElementById('empty-state').classList.add('hidden');
         document.getElementById('results-table').classList.remove('hidden');
-      } else {
+      } else if (!rateLimited) {
         showEmpty(t('msg.noResultsSrn'));
       }
       setSearchActive(false);
@@ -1233,17 +1396,16 @@
     }
 
     async function searchByField(field, value) {
-      var baseUrl = 'https://api.datalake.sante.service.ec.europa.eu';
-      var nextUrl = baseUrl + '/eudamed/udi?' + field + '=' +
-        encodeURIComponent(value) + '&format=json&api-version=v1.0';
+      var query = { field: field, value: value };
+      var rateLimited = false;
 
       try {
-        while (nextUrl) {
+        while (true) {
           if (!abortCtrl) break;
           showStatus(t('msg.downloading'), t('results.count', { n: results.length }));
-          var data = await fetchRetry(nextUrl, abortCtrl.signal);
-          var items = (data && data.value) ? data.value : [];
-          if (!items.length) break;
+          var page = await fetchDevicePage(query, abortCtrl.signal);
+          var items = page.items;
+          if (!page.scanned) break;
 
           if (results.length === 0 && items[0]) {
             discoverFields(items[0]);
@@ -1256,13 +1418,11 @@
           }
 
           renderTable();
-          setLoading(t('msg.recordsLoaded', { n: results.length, next: data.nextLink ? t('msg.nextPage') : t('status.processing') }));
+          setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
-          if (data.nextLink && data.nextLink !== '') {
-            var nl = data.nextLink;
-            if (nl.indexOf('http') !== 0) nl = baseUrl + (nl.charAt(0) === '/' ? '' : '/') + nl;
-            nextUrl = nl;
-            await sleep(BATCH_MS);
+          if (page.next) {
+            query.next = page.next;
+            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
           } else { break; }
         }
 
@@ -1273,6 +1433,10 @@
         }
         setTimeout(hideStatus, 3000);
       } catch (e) {
+        if (e.rateLimit) {
+          rateLimited = true;
+          showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
+        }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
@@ -1298,7 +1462,7 @@
       if (results.length > 0) {
         document.getElementById('empty-state').classList.add('hidden');
         document.getElementById('results-table').classList.remove('hidden');
-      } else {
+      } else if (!rateLimited) {
         showEmpty(t('msg.noResultsField'));
       }
       setSearchActive(false);
@@ -1306,20 +1470,19 @@
     }
 
     async function searchCombined(srn, field, value) {
-      var baseUrl = 'https://api.datalake.sante.service.ec.europa.eu';
-      var nextUrl = baseUrl + '/eudamed/udi?MF_SRN=' + encodeURIComponent(srn) +
-        '&' + field + '=' + encodeURIComponent(value) + '&format=json&api-version=v1.0';
+      var query = { srn: srn, field: field, value: value };
+      var rateLimited = false;
 
       setLoading(t('msg.gettingAddress'));
       await fetchAddress(srn);
 
       try {
-        while (nextUrl) {
+        while (true) {
           if (!abortCtrl) break;
           showStatus(t('msg.downloading'), t('results.count', { n: results.length }));
-          var data = await fetchRetry(nextUrl, abortCtrl.signal);
-          var items = (data && data.value) ? data.value : [];
-          if (!items.length) break;
+          var page = await fetchDevicePage(query, abortCtrl.signal);
+          var items = page.items;
+          if (!page.scanned) break;
 
           if (results.length === 0 && items[0]) {
             discoverFields(items[0]);
@@ -1328,17 +1491,15 @@
           for (var i = 0; i < items.length; i++) {
             var it = items[i];
             rawItems.push(it);
-            results.push(buildRow(srn, it));
+            results.push(buildRow(it.MF_SRN || srn, it));
           }
 
           renderTable();
-          setLoading(t('msg.recordsLoaded', { n: results.length, next: data.nextLink ? t('msg.nextPage') : t('status.processing') }));
+          setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
-          if (data.nextLink && data.nextLink !== '') {
-            var nl = data.nextLink;
-            if (nl.indexOf('http') !== 0) nl = baseUrl + (nl.charAt(0) === '/' ? '' : '/') + nl;
-            nextUrl = nl;
-            await sleep(BATCH_MS);
+          if (page.next) {
+            query.next = page.next;
+            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
           } else { break; }
         }
 
@@ -1349,6 +1510,10 @@
         }
         setTimeout(hideStatus, 3000);
       } catch (e) {
+        if (e.rateLimit) {
+          rateLimited = true;
+          showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
+        }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
@@ -1364,7 +1529,7 @@
       if (results.length > 0) {
         document.getElementById('empty-state').classList.add('hidden');
         document.getElementById('results-table').classList.remove('hidden');
-      } else {
+      } else if (!rateLimited) {
         showEmpty(t('msg.noResultsCombined'));
       }
       setSearchActive(false);
@@ -1420,8 +1585,11 @@
       return translateField(key, flattenValue(v), item);
     }
 
-    async function fetchRetry(url, signal) {
-      var retries = 4, lastErr = '';
+    async function fetchRetry(url, signal, opts) {
+      opts = opts || {};
+      // Never retry the public web API: it explicitly rejects machine traffic
+      // and each retry extends the block. The official API keeps its retries.
+      var retries = opts.publicApi ? 0 : 4, lastErr = '', lastStatus = 0;
       for (var attempt = 0; attempt <= retries; attempt++) {
         try {
           var resp = await fetch(PROXY + encodeURIComponent(url), {
@@ -1432,15 +1600,158 @@
             try { return JSON.parse(txt); } catch (e) { lastErr = t('msg.jsonInvalid'); }
           } else {
             lastErr = 'HTTP ' + resp.status;
+            lastStatus = resp.status;
+            var detail = '';
+            try {
+              var parsedErr = JSON.parse(txt);
+              detail = parsedErr && (parsedErr.error || parsedErr.message);
+            } catch (parseErr) {}
+            if (detail) lastErr += ' - ' + detail;
+            // The public web API asks machines not to retry; retrying only
+            // extends the block, so surface its message immediately.
+            if (opts.publicApi && (resp.status === 429 || resp.status === 502 || resp.status === 504)) {
+              var retryAfter = parseInt(resp.headers.get('Retry-After'), 10);
+              var wait = isNaN(retryAfter) || retryAfter < 1 ? 60 : retryAfter;
+              var err = new Error(t('msg.uiRateLimit', { n: wait }));
+              err.status = 429;
+              err.rateLimit = true;
+              err.retryAfter = wait;
+              throw err;
+            }
             if (resp.status !== 429 && resp.status < 500) break;
           }
         } catch (e) {
-          if (e.name === 'AbortError') throw e;
+          if (e.name === 'AbortError' || e.rateLimit) throw e;
           lastErr = e.message;
         }
         if (attempt < retries) await sleep(500 * Math.pow(2, attempt));
       }
-      throw new Error(lastErr);
+      var error = new Error(lastErr);
+      error.status = lastStatus;
+      throw error;
+    }
+
+    // The public web API throttles machine traffic: serialize every request and
+    // keep a polite gap between calls.
+    function isUiThrottled(data) {
+      return !!(data && data.pageable === 'INSTANCE' && data.totalElements === 0 &&
+        data.size === 0 && (!data.content || !data.content.length));
+    }
+
+    function uiFetch(url, signal) {
+      if (Date.now() < uiBlockedUntil) {
+        var left = Math.ceil((uiBlockedUntil - Date.now()) / 1000);
+        var blocked = new Error(t('msg.uiRateLimit', { n: left }));
+        blocked.status = 429;
+        blocked.rateLimit = true;
+        blocked.retryAfter = left;
+        showFallbackWarning(t('warning.rateLimit', { n: left }));
+        return Promise.reject(blocked);
+      }
+      if (uiCache[url]) return Promise.resolve(uiCache[url]);
+      var run = uiChain.then(function() { return sleep(UI_DELAY_MS); }).then(function() {
+        return fetchRetry(url, signal, { publicApi: true });
+      }).then(function(data) {
+        // Do not cache the anti-bot's empty response as a real "no results".
+        if (!isUiThrottled(data)) uiCache[url] = data;
+        return data;
+      });
+      uiChain = run.catch(function(e) {
+        if (e && e.rateLimit) handleUiRateLimit(e);
+      });
+      return run;
+    }
+
+    function normalizeUiDevice(it, fallbackSrn) {
+      var out = {};
+      for (var k in it) {
+        if (Object.prototype.hasOwnProperty.call(it, k)) out[k] = it[k];
+      }
+      out.MF_SRN = it.manufacturerSrn || fallbackSrn || '';
+      out.BASIC_UDI = it.basicUdi || '';
+      out.PRIMARY_DI = it.primaryDi || '';
+      out.TRADE_NAME = it.tradeName || '';
+      out.MF_NAME = it.manufacturerName || '';
+      out.REFERENCE = it.reference || '';
+      out.RISK_CLASS_ID = (it.riskClass && it.riskClass.code) || '';
+      out.NOMENCLATURE_CODE = it.nomenclatureCode || '';
+      out.BASIC_UDI_DATA_UUID = it.basicUdiDiDataUuid || it.basicUdiDiDataUlid || '';
+      return out;
+    }
+
+    function uiLocalMatch(q, item) {
+      if (!q.field || !q.value || FIELD_TO_UI[q.field]) return true;
+      var v = q.field === 'PRIMARY_DI' ? item.PRIMARY_DI : item[q.field];
+      return String(v || '').toLowerCase().indexOf(String(q.value).toLowerCase()) !== -1;
+    }
+
+    // Returns { items, next, scanned }. On a 404 from /eudamed/udi it switches
+    // permanently to the public web API for the rest of the session.
+    async function fetchDevicePage(q, signal) {
+      // DG SANTE announced /udi is down for a service disruption and will be
+      // restored. Keep probing it occasionally so the app returns to the
+      // official API by itself without requiring a page reload.
+      var tryOfficial = deviceSource !== 'ui' ||
+        (!q.next && Date.now() - lastOfficialCheck > OFFICIAL_RECHECK_MS);
+      if (tryOfficial && !q.next) lastOfficialCheck = Date.now();
+      if (tryOfficial) {
+        var url = q.next;
+        if (!url) {
+          var parts = [];
+          if (q.srn) parts.push('MF_SRN=' + encodeURIComponent(q.srn));
+          if (q.field) parts.push(q.field + '=' + encodeURIComponent(q.value));
+          parts.push('format=json', 'api-version=v1.0');
+          url = DATA_API_BASE + '/udi?' + parts.join('&');
+        }
+        try {
+          var data = await fetchRetry(url, signal);
+          deviceSource = 'data';
+          var items = (data && data.value) ? data.value : [];
+          var next = '';
+          if (data && data.nextLink) {
+            next = data.nextLink;
+            if (next.indexOf('http') !== 0) {
+              next = DATA_API_BASE.slice(0, -'/eudamed'.length) +
+                (next.charAt(0) === '/' ? '' : '/') + next;
+            }
+          }
+          return { items: items, next: next, scanned: items.length };
+        } catch (e) {
+          if (e.status !== 404 || q.next) throw e;
+          deviceSource = 'ui';
+          showFallbackWarning();
+        }
+      }
+
+      var page = q.next ? parseInt(q.next, 10) : 0;
+      var params = [];
+      if (q.srn) params.push('srn=' + encodeURIComponent(q.srn));
+      var uiParam = q.field ? FIELD_TO_UI[q.field] : '';
+      if (uiParam && q.value) params.push(uiParam + '=' + encodeURIComponent(q.value));
+      var uiUrl = UI_API_BASE + '/devices/udiDiData?page=' + page +
+        '&pageSize=' + UI_PAGE_SIZE + '&size=' + UI_PAGE_SIZE +
+        '&iso2Code=en&languageIso2Code=en' +
+        (params.length ? '&' + params.join('&') : '');
+      var uiData = await uiFetch(uiUrl, signal);
+      // The anti-bot layer sometimes answers 200 with an unpaged, empty page.
+      // Treat it like a throttle instead of reporting a false "no results".
+      if (isUiThrottled(uiData)) {
+        var blocked = new Error(t('msg.uiRateLimit', { n: 60 }));
+        blocked.status = 429;
+        blocked.rateLimit = true;
+        blocked.retryAfter = 60;
+        handleUiRateLimit(blocked);
+        throw blocked;
+      }
+      var raw = (uiData && uiData.content) ? uiData.content : [];
+      var out = [];
+      for (var i = 0; i < raw.length; i++) {
+        var item = normalizeUiDevice(raw[i], q.srn);
+        if (uiLocalMatch(q, item)) out.push(item);
+      }
+      var thereIsNext = uiData && !uiData.last && raw.length > 0;
+      if (thereIsNext && q.field && !uiParam && page >= MAX_UI_PAGES - 1) thereIsNext = false;
+      return { items: out, next: thereIsNext ? String(page + 1) : '', scanned: raw.length };
     }
 
     // ==================== TABLE ====================
@@ -1626,6 +1937,7 @@
     }
 
     function openReportModal() {
+      if (!REPORT_ENABLED) return;
       var modal = document.getElementById('report-modal');
       if (!modal) return;
       modal.classList.remove('hidden');
@@ -1648,6 +1960,7 @@
 
     async function submitReport(ev) {
       ev.preventDefault();
+      if (!REPORT_ENABLED) return;
       var subject = document.getElementById('report-subject').value.trim();
       var details = document.getElementById('report-details').value.trim();
       var contact = document.getElementById('report-contact').value.trim();
@@ -1801,7 +2114,7 @@
     document.getElementById('lang-select').value = LANG;
     setHeaders();
     updateChangelogBadge();
-    if (new URLSearchParams(location.search).get('report') === '1') openReportModal();
+    if (REPORT_ENABLED && new URLSearchParams(location.search).get('report') === '1') openReportModal();
 
     // ==================== TABS ====================
     function switchTab(tab) {
@@ -1977,7 +2290,14 @@
 
     async function startBatchSearch() {
       if (!batchSrnList.length) return;
+      var wait = uiWaitSeconds();
+      if (wait > 0 && deviceSource === 'ui') {
+        hideError();
+        showFallbackWarning(t('warning.rateLimit', { n: wait }));
+        return;
+      }
       hideError();
+      hideFallbackWarning();
       batchResults = [];
       batchRawItems = [];
       batchAbortCtrl = new AbortController();
@@ -2003,13 +2323,12 @@
           showBatchLog('[' + (i + 1) + '/' + batchSrnList.length + '] ' + srn);
 
           try {
-            var baseUrl = 'https://api.datalake.sante.service.ec.europa.eu';
-            var nextUrl = baseUrl + '/eudamed/udi?MF_SRN=' + encodeURIComponent(srn) + '&format=json&api-version=v1.0';
+            var query = { srn: srn };
             var addr = '';
 
             try {
-              var eUrl = 'https://ec.europa.eu/tools/eudamed/api/eos?page=0&pageSize=1&size=1&sort=srn,ASC&sort=versionNumber,DESC&languageIso2Code=en&srn=' + encodeURIComponent(srn);
-              var eData = await fetchRetry(eUrl, batchAbortCtrl.signal);
+              var eUrl = UI_API_BASE + '/eos?page=0&pageSize=1&size=1&sort=srn,ASC&sort=versionNumber,DESC&languageIso2Code=en&srn=' + encodeURIComponent(srn);
+              var eData = await uiFetch(eUrl, batchAbortCtrl.signal);
               var eItems = (eData && eData.content) ? eData.content : [];
               if (eItems.length > 0) {
                 var a = eItems[0];
@@ -2028,24 +2347,22 @@
             } catch (e) { addr = ''; }
 
             var srnCount = 0;
-            while (nextUrl) {
+            while (true) {
               if (!batchSearching) break;
-              var data = await fetchRetry(nextUrl, batchAbortCtrl.signal);
-              var items = (data && data.value) ? data.value : [];
-              if (!items.length) break;
-              srnCount += items.length;
+              var page = await fetchDevicePage(query, batchAbortCtrl.signal);
+              var items = page.items;
+              if (!page.scanned) break;
+              srnCount += page.scanned;
               for (var j = 0; j < items.length; j++) {
                 var it = items[j];
                 discoverFields(it);
                 batchRawItems.push(it);
-                batchResults.push(buildBatchRow(srn, addr, it));
+                batchResults.push(buildBatchRow(it.MF_SRN || srn, addr, it));
               }
               setBatchProgress(completedCount, batchSrnList.length, t('msg.batchRecords', { srn: srn, n: srnCount }));
-              if (data.nextLink && data.nextLink !== '') {
-                var nl = data.nextLink;
-                if (nl.indexOf('http') !== 0) nl = baseUrl + (nl.charAt(0) === '/' ? '' : '/') + nl;
-                nextUrl = nl;
-                await sleep(BATCH_MS);
+              if (page.next) {
+                query.next = page.next;
+                await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
               } else { break; }
             }
             showBatchLog('  ' + t('msg.batchOk', { srn: srn, n: srnCount }));

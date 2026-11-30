@@ -124,8 +124,8 @@
     <div id="changelog-list" class="space-y-6"></div>
   </main>
 
-  <!-- Floating bug report button -->
-  <a href="index.html?report=1" data-i18n-title="report.title" title="Report a bug" class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl shadow-blue-900/25 hover:shadow-blue-900/40 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
+  <!-- Floating bug report button (disabled) -->
+  <a href="index.html?report=1" data-i18n-title="report.title" title="Report a bug" class="fixed bottom-5 right-5 z-40 hidden items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl shadow-blue-900/25 hover:shadow-blue-900/40 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
       <path d="M12 8v4m0 4h.01"></path>
       <path d="M12 2a7 7 0 00-7 7v3a7 7 0 0014 0V9a7 7 0 00-7-7z"></path>
@@ -206,6 +206,7 @@
 
     var LS_CHANGELOG_KEY = 'eudamed_changelog_viewed';
     var CHANGELOG = [
+      { date: '30/11/2026', version: 'v5.3.2', text: 'DG SANTE ha avisado de una interrupci\u00f3n del servicio /eudamed/udi: la b\u00fasqueda usa autom\u00e1ticamente la API p\u00fablica de EUDAMED como respaldo, respeta sus l\u00edmites de tasa y vuelve a la API oficial en cuanto se restaure; direcci\u00f3n obtenida de /eudamed/actors. El bot\u00f3n de reporte de errores est\u00e1 desactivado temporalmente. Al usar la API p\u00fablica de respaldo se muestra un aviso amarillo persistente sobre el estado de procesamiento. El endpoint de datos del operador se elige seg\u00fan la API que respondi\u00f3 al inicio, con respaldo por 404 y sin repetir 404. Los 429 muestran la espera en el aviso amarillo y pausan las llamadas hasta que venza el tiempo indicado. Si se intenta buscar durante la espera, se conserva el resultado anterior y se muestra el aviso.' },
       { date: '19/11/2026', version: 'v5.3.1', text: 'Bot\u00f3n flotante para reportar errores; los reportes se guardan como texto en el servidor y se env\u00eda un resumen semanal por correo.' },
       { date: '19/11/2026', version: 'v5.3', text: 'Interfaz implementada en tres idiomas (espa\u00f1ol, ingl\u00e9s y portugu\u00e9s) con selector en la cabecera. Temas claro y oscuro con conmutador en la cabecera.' },
       { date: '24/08/2026', version: 'v5.2.2', text: 'B\u00fasqueda m\u00faltiple en paralelo (5 workers, configurable); correcci\u00f3n de columnas VAT/EORI/Trade Register en b\u00fasqueda m\u00faltiple; correcci\u00f3n de badge "Nuevo"' },
