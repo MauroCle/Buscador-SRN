@@ -364,6 +364,18 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const result = await proxyApi(target);
+      // Redirects are never followed. During EC outages the site answers 307
+      // to sorry.ec.europa.eu ("Server temporarily unavailable"): report it
+      // as a clean 503 the browser can translate instead of a bare HTTP 307.
+      if (result.status >= 300 && result.status < 400) {
+        let loc = '';
+        try { loc = new URL(result.headers.location || '', target).hostname; } catch (e) {}
+        const down = loc === 'sorry.ec.europa.eu';
+        res.writeHead(down ? 503 : 500, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify(down
+          ? { error: 'EUDAMED temporarily unavailable', unavailable: true }
+          : { error: 'Unexpected upstream redirect (HTTP ' + result.status + ')' }));
+      }
       const headers = { 'Content-Type': 'application/json' };
       // Let the browser honour upstream throttling instead of retrying blindly.
       if (result.status === 429 && result.headers && result.headers['retry-after']) {

@@ -547,6 +547,7 @@
         'msg.downloading': 'Descargando datos de EUDAMED...',
         'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
         'warning.rateLimit': 'En espera de la API p\u00fablica de EUDAMED: faltan {n} segundos. No se est\u00e1n enviando nuevas solicitudes.',
+        'msg.eudamedDown': 'EUDAMED no est\u00e1 disponible en este momento (la Comisi\u00f3n Europea muestra \u201cServer temporarily unavailable\u201d). No es un problema de esta aplicaci\u00f3n; int\u00e9ntalo m\u00e1s tarde.',
         'warning.rateLimitResume': 'La API p\u00fablica de EUDAMED paus\u00f3 el acceso autom\u00e1tico. La b\u00fasqueda contin\u00faa sola en {n} segundos; los registros ya cargados se conservan.',
         'msg.uiRateLimit': 'La API p\u00fablica de EUDAMED est\u00e1 limitando el acceso autom\u00e1tico (HTTP 429). Espera {n} segundos e int\u00e9ntalo de nuevo.',
         'msg.gettingAddress': 'Obteniendo direcci\u00f3n registrada...',
@@ -675,6 +676,7 @@
         'msg.downloading': 'Downloading data from EUDAMED...',
         'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
         'warning.rateLimit': 'Waiting for the EUDAMED public API: {n} seconds remaining. No new requests are being sent.',
+        'msg.eudamedDown': 'EUDAMED is currently unavailable (the European Commission shows \u201cServer temporarily unavailable\u201d). This is not a problem with this app; try again later.',
         'warning.rateLimitResume': 'The EUDAMED public API paused automated access. The search resumes automatically in {n} seconds; records already loaded are kept.',
         'msg.uiRateLimit': 'The EUDAMED public API is limiting automated access (HTTP 429). Wait {n} seconds and try again.',
         'msg.gettingAddress': 'Retrieving registered address...',
@@ -803,6 +805,7 @@
         'msg.downloading': 'A transferir dados da EUDAMED...',
         'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
         'warning.rateLimit': 'A aguardar a API p\u00fablica da EUDAMED: faltam {n} segundos. N\u00e3o est\u00e3o a ser enviados novos pedidos.',
+        'msg.eudamedDown': 'A EUDAMED n\u00e3o est\u00e1 dispon\u00edvel neste momento (a Comiss\u00e3o Europeia mostra \u201cServer temporarily unavailable\u201d). N\u00e3o \u00e9 um problema desta aplica\u00e7\u00e3o; tente novamente mais tarde.',
         'warning.rateLimitResume': 'A API p\u00fablica da EUDAMED pausou o acesso autom\u00e1tico. A pesquisa continua automaticamente dentro de {n} segundos; os registos j\u00e1 carregados s\u00e3o mantidos.',
         'msg.uiRateLimit': 'A API p\u00fablica da EUDAMED est\u00e1 a limitar o acesso autom\u00e1tico (HTTP 429). Aguarde {n} segundos e tente novamente.',
         'msg.gettingAddress': 'A obter morada registada...',
@@ -1384,6 +1387,10 @@
           rateLimited = true;
           showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
         }
+        if (e.unavailable) {
+          rateLimited = true; // not a real 'no results'
+          showEmpty(e.message);
+        }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
@@ -1447,6 +1454,10 @@
         if (e.rateLimit) {
           rateLimited = true;
           showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
+        }
+        if (e.unavailable) {
+          rateLimited = true; // not a real 'no results'
+          showEmpty(e.message);
         }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
@@ -1524,6 +1535,10 @@
         if (e.rateLimit) {
           rateLimited = true;
           showEmpty(t('warning.rateLimit', { n: (e.retryAfter || 60) }));
+        }
+        if (e.unavailable) {
+          rateLimited = true; // not a real 'no results'
+          showEmpty(e.message);
         }
         if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
@@ -1613,10 +1628,18 @@
             lastErr = 'HTTP ' + resp.status;
             lastStatus = resp.status;
             var detail = '';
+            var parsedErr = null;
             try {
-              var parsedErr = JSON.parse(txt);
+              parsedErr = JSON.parse(txt);
               detail = parsedErr && (parsedErr.error || parsedErr.message);
             } catch (parseErr) {}
+            // EC outage page (sorry.ec.europa.eu): not throttling, do not retry.
+            if (parsedErr && parsedErr.unavailable) {
+              var downErr = new Error(t('msg.eudamedDown'));
+              downErr.status = resp.status;
+              downErr.unavailable = true;
+              throw downErr;
+            }
             if (detail) lastErr += ' - ' + detail;
             // The public web API asks machines not to retry; retrying only
             // extends the block, so surface its message immediately.
@@ -1632,7 +1655,7 @@
             if (resp.status !== 429 && resp.status < 500) break;
           }
         } catch (e) {
-          if (e.name === 'AbortError' || e.rateLimit) throw e;
+          if (e.name === 'AbortError' || e.rateLimit || e.unavailable) throw e;
           lastErr = e.message;
         }
         if (attempt < retries) await sleep(500 * Math.pow(2, attempt));
