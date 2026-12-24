@@ -1,0 +1,91 @@
+name: EUDAMED daily mirror
+
+# Downloads the official EUDAMED bulk file, prepares it for fast searches and
+# publishes it as a GitHub Release. See AGENTS.md, "Device mirror".
+on:
+  schedule:
+    # The source is refreshed 06:00-06:35 Brussels time. The second run is a
+    # safety net: it stops early when the first one already published the file.
+    - cron: '20 6 * * *'
+    - cron: '20 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: [data-mirror]
+    paths: [scripts/build-mirror.js, device-mirror.js, .github/workflows/mirror.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mirror
+
+env:
+  URL: https://api.datalake.sante.service.ec.europa.eu/eudamed-udi-full/?format=json&api-version=v1.0
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check whether the source changed
+        id: source
+        run: |
+          curl -sSf --retry 5 --retry-all-errors -r 0-0 -D headers.txt -o /dev/null "$URL"
+          tr -d '\r' < headers.txt > h.txt
+          etag=$(sed -n 's/^etag: *//Ip' h.txt | tail -1)
+          date=$(sed -n 's/^last-modified: *//Ip' h.txt | tail -1)
+          old=$(gh release download --pattern meta.json --output - 2>/dev/null | jq -r .etag || true)
+          echo "source=$etag ($date) published=$old"
+          { echo "etag=$etag"; echo "date=$date"; echo "tag=data-$(date -u +%Y%m%d-%H%M%S)"; } >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = schedule ] && [ -n "$etag" ] && [ "$etag" = "$old" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download
+        if: steps.source.outputs.changed == 'true'
+        env:
+          ETAG: ${{ steps.source.outputs.etag }}
+        run: |
+          for i in $(seq 1 10); do
+            # If-Match: every resumed part must come from the same published file.
+            if curl -sSf -C - -H "If-Match: $ETAG" -o full.json.gz "$URL"; then ok=1; break; fi
+            sleep 15
+          done
+          [ -n "$ok" ]
+          ls -l full.json.gz
+
+      - name: Build
+        if: steps.source.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          DATE: ${{ steps.source.outputs.date }}
+          ETAG: ${{ steps.source.outputs.etag }}
+        run: node --max-old-space-size=10000 scripts/build-mirror.js full.json.gz out "$TAG" "$DATE" "$ETAG"
+
+      - name: Publish
+        if: steps.source.outputs.changed == 'true'
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+          DATE: ${{ steps.source.outputs.date }}
+        run: |
+          # Upload to a draft first: "latest" only moves once every file is there.
+          gh release create "$TAG" --draft --target "$GITHUB_SHA" --title "EUDAMED data $TAG" \
+            --notes "Automatic daily copy of the public EUDAMED UDI dataset, reorganised for searching. Source: European Commission, DG SANTE ($DATE)."
+          gh release upload "$TAG" out/*.bin out/manifest.json.gz out/meta.json
+          gh release edit "$TAG" --draft=false --latest
+
+      - name: Delete old copies
+        if: steps.source.outputs.changed == 'true'
+        run: |
+          # Only releases created by this workflow (data-YYYYMMDD-HHMMSS); keep three.
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | test("^data-[0-9]{8}-[0-9]{6}$"))] | sort_by(.tagName) | reverse | .[3:] | .[].tagName' |
+          while read -r t; do gh release delete "$t" --yes --cleanup-tag; done
