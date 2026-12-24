@@ -19,6 +19,7 @@ const MIME = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon'
 };
 
@@ -308,7 +309,7 @@ async function runDigest() {
     }
 
     await sendMail(
-      'Buscador SRN - resumen semanal de errores (' + pending.length + ')',
+      'Buscador de Dispositivos EUDAMED - resumen semanal de errores (' + pending.length + ')',
       buildDigestText(pending)
     );
     setLastDigest(now);
@@ -493,6 +494,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`\n  Buscador SRN corriendo en: http://localhost:${PORT}\n`);
+  console.log(`\n  Buscador de Dispositivos EUDAMED corriendo en: http://localhost:${PORT}\n`);
   scheduleNextDigest();
 });

@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SRN Search - EUDAMED</title>
+  <title>EUDAMED Device Search</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
   <style>
@@ -15,8 +18,6 @@
     /* Light header: the original look, used by default */
     .app-header { position: relative; background: #ffffff; border-bottom: 1px solid #e5e7eb; }
     .app-header > div { position: relative; z-index: 1; }
-    .hdr-icon-box { display: none; }
-    .hdr-icon { color: #2563eb; }
     .hdr-title { color: #1f2937; }
     .hdr-subtitle { color: #6b7280; }
     .hdr-meta { color: #9ca3af; }
@@ -39,8 +40,6 @@
     body.theme-dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     body.theme-dark .app-header { background: linear-gradient(110deg, #0f172a 0%, #1e293b 48%, #312e81 100%); border-bottom-color: rgba(255,255,255,.12); }
     body.theme-dark .app-header::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% -40%, rgba(129,140,248,0.35), transparent 55%); pointer-events: none; }
-    body.theme-dark .hdr-icon-box { display: flex; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-    body.theme-dark .hdr-icon { color: #c7d2fe; }
     body.theme-dark .hdr-title { color: #ffffff; }
     body.theme-dark .hdr-subtitle { color: #cbd5e1; }
     body.theme-dark .hdr-meta { color: #94a3b8; }
@@ -100,21 +99,17 @@
 <body class="bg-gray-50 min-h-screen">
 
   <header class="app-header shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-4 gap-y-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="hdr-icon-box w-10 h-10 shrink-0 items-center justify-center rounded-xl">
-          <svg class="w-5 h-5 hdr-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
-          </svg>
-        </div>
+        <img src="icon.svg" alt="" width="40" height="40" class="w-10 h-10 shrink-0">
         <div class="min-w-0">
-          <h1 class="text-xl font-bold hdr-title tracking-tight truncate" data-i18n="app.title">Buscador SRN - EUDAMED</h1>
-          <p class="text-sm hdr-subtitle" data-i18n="app.subtitle">Consulta dispositivos m&eacute;dicos por Single Registration Number</p>
+          <h1 class="text-lg sm:text-xl leading-tight font-bold hdr-title tracking-tight sm:truncate" data-i18n="app.title">Buscador de Dispositivos EUDAMED</h1>
+          <p class="text-sm hdr-subtitle" data-i18n="app.subtitle">Consulta por fabricante (SRN), referencia, UDI o modelo</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden md:block text-right text-xs hdr-meta leading-tight">
-          <div>v5.4</div>
+          <div>v5.4.1</div>
           <div>Data Lake EUDAMED</div>
         </div>
         <div class="relative flex items-center">
@@ -348,6 +343,8 @@
 
   </main>
 
+  <footer class="max-w-7xl mx-auto px-4 pb-6 text-center text-xs text-gray-500" data-i18n="app.disclaimer"></footer>
+
   <!-- Floating bug report button (disabled) -->
   <button type="button" onclick="openReportModal()" data-i18n-title="report.title" title="Report a bug" class="fixed bottom-5 right-5 z-40 hidden items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-full shadow-xl shadow-blue-900/25 hover:shadow-blue-900/40 transition focus:outline-none focus:ring-4 focus:ring-blue-300">
     <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
@@ -454,18 +451,19 @@
   </div>
 
   <script>
-    var APP_VERSION = 'v5.4';
+    var APP_VERSION = 'v5.4.1';
     var REPORT_ENABLED = false; // Bug-report UI disabled; server endpoint kept for later.
     var LS_CHANGELOG_KEY = 'eudamed_changelog_viewed';
-    var CHANGELOG_VERSIONS = ['v5.4', 'v5.3.2', 'v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
+    var CHANGELOG_VERSIONS = ['v5.4.1', 'v5.4', 'v5.3.2', 'v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
 
     // UI translations only. EUDAMED coded values, Yes/No and API language stay unchanged.
     var LS_LANG = 'eudamed_lang';
     var LS_THEME = 'eudamed_theme';
     var I18N = {
       es: {
-        'app.title': 'Buscador SRN - EUDAMED',
-        'app.subtitle': 'Consulta dispositivos m\u00e9dicos por Single Registration Number',
+        'app.title': 'Buscador de Dispositivos EUDAMED',
+        'app.subtitle': 'Consulta por fabricante (SRN), referencia, UDI o modelo',
+        'app.disclaimer': 'Herramienta independiente, no oficial. Datos p\u00fablicos de EUDAMED (Comisi\u00f3n Europea).',
         'nav.news': 'Novedades',
         'nav.badge': 'Nuevo',
         'tab.single': 'B\u00fasqueda simple',
@@ -603,8 +601,9 @@
         'fields.__TRADE_REGISTER': 'N\u00famero de registro mercantil'
       },
       en: {
-        'app.title': 'SRN Search - EUDAMED',
-        'app.subtitle': 'Look up medical devices by Single Registration Number',
+        'app.title': 'EUDAMED Device Search',
+        'app.subtitle': 'Search by manufacturer (SRN), reference, UDI or model',
+        'app.disclaimer': 'Independent, unofficial tool. Public data from EUDAMED (European Commission).',
         'nav.news': "What's new",
         'nav.badge': 'New',
         'tab.single': 'Single search',
@@ -742,8 +741,9 @@
         'fields.__TRADE_REGISTER': 'Trade Register Number'
       },
       pt: {
-        'app.title': 'Pesquisa SRN - EUDAMED',
-        'app.subtitle': 'Consulte dispositivos m\u00e9dicos por Single Registration Number',
+        'app.title': 'Pesquisa de Dispositivos EUDAMED',
+        'app.subtitle': 'Consulte por fabricante (SRN), refer\u00eancia, UDI ou modelo',
+        'app.disclaimer': 'Ferramenta independente, n\u00e3o oficial. Dados p\u00fablicos da EUDAMED (Comiss\u00e3o Europeia).',
         'nav.news': 'Novidades',
         'nav.badge': 'Novo',
         'tab.single': 'Pesquisa simples',
