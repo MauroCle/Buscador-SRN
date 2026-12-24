@@ -262,6 +262,7 @@
 
     <p id="data-date" class="hidden mb-3 text-xs text-gray-500"></p>
     <p id="data-notice" role="status" class="hidden mb-3 fade-in bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-sm text-yellow-900 leading-relaxed"></p>
+    <p id="token-notice" role="status" class="hidden mb-3 fade-in bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-sm text-yellow-900 leading-relaxed"></p>
 
     <div class="fallback-warning hidden mb-3 fade-in">
       <div class="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 flex items-start gap-3">
@@ -553,6 +554,9 @@
         'data.latest': 'Datos de EUDAMED del {date} (\u00faltima versi\u00f3n publicada)',
         'data.updating': 'Aviso: no son los datos m\u00e1s recientes. Se est\u00e1n usando los datos de EUDAMED del {date}, los \u00faltimos disponibles. Ya se pidi\u00f3 la actualizaci\u00f3n, que suele tardar unos 15 minutos; repite la b\u00fasqueda m\u00e1s tarde para ver los datos nuevos.',
         'data.outdated': 'Aviso: no son los datos m\u00e1s recientes. EUDAMED public\u00f3 una versi\u00f3n m\u00e1s nueva, pero a\u00fan no est\u00e1 disponible aqu\u00ed. Se est\u00e1n usando los datos del {date}, los \u00faltimos disponibles.',
+        'token.expired': 'Aviso para el administrador: el token de GitHub venci\u00f3 o ya no es v\u00e1lido, y la app no puede pedir actualizaciones por su cuenta. Puedes seguir buscando con normalidad; por favor, informa de este mensaje al responsable de la aplicaci\u00f3n.',
+        'token.expiring': 'Aviso para el administrador: el token de GitHub vence el {date} y hay que renovarlo. Puedes seguir buscando con normalidad; por favor, informa de este mensaje al responsable de la aplicaci\u00f3n.',
+        'token.denied': 'Aviso para el administrador: GitHub rechaz\u00f3 el token por falta de permisos (necesita Actions: Read and write). Puedes seguir buscando con normalidad; por favor, informa de este mensaje al responsable de la aplicaci\u00f3n.',
         'data.asOf': 'Datos de EUDAMED actualizados al {date}',
         'data.unverified': 'EUDAMED no responde en este momento, as\u00ed que no pudimos comprobar si hay datos m\u00e1s nuevos. Est\u00e1s viendo los \u00faltimos que tenemos, del {date}.',
         'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
@@ -689,6 +693,9 @@
         'data.latest': 'EUDAMED data from {date} (latest published version)',
         'data.updating': 'Notice: this is not the most recent data. EUDAMED data from {date} is being used, the latest available. An update has been requested and usually takes about 15 minutes; repeat the search later to see the new data.',
         'data.outdated': 'Notice: this is not the most recent data. EUDAMED has published a newer version, but it is not available here yet. Data from {date} is being used, the latest available.',
+        'token.expired': 'Notice for the administrator: the GitHub token has expired or is no longer valid, so the app cannot request updates by itself. You can keep searching as usual; please report this message to the person in charge of the application.',
+        'token.expiring': 'Notice for the administrator: the GitHub token expires on {date} and must be renewed. You can keep searching as usual; please report this message to the person in charge of the application.',
+        'token.denied': 'Notice for the administrator: GitHub rejected the token because it lacks permissions (it needs Actions: Read and write). You can keep searching as usual; please report this message to the person in charge of the application.',
         'data.asOf': 'EUDAMED data as of {date}',
         'data.unverified': 'EUDAMED is not responding right now, so we could not check for newer data. You are seeing the latest we have, from {date}.',
         'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
@@ -825,6 +832,9 @@
         'data.latest': 'Dados da EUDAMED de {date} (\u00faltima vers\u00e3o publicada)',
         'data.updating': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. Est\u00e3o a ser usados os dados da EUDAMED de {date}, os \u00faltimos dispon\u00edveis. A atualiza\u00e7\u00e3o j\u00e1 foi pedida e costuma demorar cerca de 15 minutos; repita a pesquisa mais tarde para ver os dados novos.',
         'data.outdated': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. A EUDAMED publicou uma vers\u00e3o mais nova, mas ainda n\u00e3o est\u00e1 dispon\u00edvel aqui. Est\u00e3o a ser usados os dados de {date}, os \u00faltimos dispon\u00edveis.',
+        'token.expired': 'Aviso para o administrador: o token do GitHub expirou ou j\u00e1 n\u00e3o \u00e9 v\u00e1lido, e a aplica\u00e7\u00e3o n\u00e3o consegue pedir atualiza\u00e7\u00f5es sozinha. Pode continuar a pesquisar normalmente; por favor, comunique esta mensagem ao respons\u00e1vel pela aplica\u00e7\u00e3o.',
+        'token.expiring': 'Aviso para o administrador: o token do GitHub expira a {date} e tem de ser renovado. Pode continuar a pesquisar normalmente; por favor, comunique esta mensagem ao respons\u00e1vel pela aplica\u00e7\u00e3o.',
+        'token.denied': 'Aviso para o administrador: o GitHub rejeitou o token por falta de permiss\u00f5es (precisa de Actions: Read and write). Pode continuar a pesquisar normalmente; por favor, comunique esta mensagem ao respons\u00e1vel pela aplica\u00e7\u00e3o.',
         'data.asOf': 'Dados da EUDAMED atualizados a {date}',
         'data.unverified': 'A EUDAMED n\u00e3o responde neste momento, por isso n\u00e3o foi poss\u00edvel verificar se h\u00e1 dados mais recentes. Est\u00e1 a ver os \u00faltimos que temos, de {date}.',
         'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
@@ -1772,6 +1782,11 @@
       line.classList.toggle('hidden', isNotice);
       notice.classList.toggle('hidden', !isNotice);
     }
+    function showTokenNotice(problem) {
+      var el = document.getElementById('token-notice');
+      el.classList.toggle('hidden', !problem);
+      if (problem) el.textContent = t('token.' + problem.state, { date: problem.date ? new Date(problem.date).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG) : '' });
+    }
     function hideDataDate() {
       document.getElementById('data-date').classList.add('hidden');
       document.getElementById('data-notice').classList.add('hidden');
@@ -1791,6 +1806,7 @@
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           var data = await resp.json();
           showDataDate(data.sourceDate, data.freshness);
+          showTokenNotice(data.tokenProblem);
           return { items: data.value, next: data.next ? MIRROR_NEXT + data.next : '', scanned: data.value.length };
         } catch (e) {
           if (e.name === 'AbortError') throw e;

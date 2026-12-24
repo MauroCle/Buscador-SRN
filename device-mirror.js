@@ -28,6 +28,8 @@ const SOURCE_TTL_MS = 15 * 60 * 1000;
 const SOURCE_RETRY_MS = 2 * 60 * 1000;  // after a failed check
 const SOURCE_WAIT_MS = 2500;           // longest a search waits for the check
 const TRIGGER_EVERY_MS = 45 * 60 * 1000;
+const TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
+const TOKEN_WARN_MS = 21 * 24 * 60 * 60 * 1000; // announce the expiry three weeks ahead
 const FAIL_TTL_MS = 30 * 1000;
 const SIGNED_URL_TTL_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 20000;
@@ -236,19 +238,55 @@ function checkSource() {
   return sourceLoading;
 }
 
+let tokenProblem = null;  // { state: 'expired' | 'expiring' | 'denied', date? }
+let tokenCheckedAt = 0;
+let tokenLoading = null;
+
+function githubHeaders() {
+  return { Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json', 'User-Agent': 'buscador-srn' };
+}
+
+// GitHub answers 401 to an expired or deleted token and otherwise reports the
+// expiry date in a header. Network problems say nothing about the token.
+function readTokenState(res) {
+  if (res.status === 401) { tokenProblem = { state: 'expired' }; return; }
+  const until = Date.parse(res.headers.get('github-authentication-token-expiration') || '');
+  if (until && until - Date.now() < TOKEN_WARN_MS) {
+    tokenProblem = { state: 'expiring', date: new Date(until).toISOString() };
+  } else if (res.ok && !(tokenProblem && tokenProblem.state === 'denied')) {
+    tokenProblem = null;
+  }
+}
+
+function checkToken() {
+  if (!TOKEN || Date.now() - tokenCheckedAt < TOKEN_TTL_MS) return Promise.resolve();
+  if (!tokenLoading) {
+    tokenLoading = fetch('https://api.github.com/repos/' + REPO, {
+      headers: githubHeaders(), signal: AbortSignal.timeout(TIMEOUT_MS)
+    })
+      .then(res => { readTokenState(res); tokenCheckedAt = Date.now(); if (res.body) return res.body.cancel(); })
+      .catch(e => {
+        tokenCheckedAt = Date.now() - TOKEN_TTL_MS + 5 * 60 * 1000; // try again in 5 minutes
+        console.error('  No se pudo comprobar el token de GitHub:', e.message);
+      })
+      .finally(() => { tokenLoading = null; });
+  }
+  return tokenLoading;
+}
+
 async function requestUpdate() {
   if (!TOKEN || Date.now() - triggerTriedAt < TRIGGER_EVERY_MS) return;
   triggerTriedAt = Date.now();
   try {
     const res = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/mirror.yml/dispatches', {
       method: 'POST',
-      headers: {
-        Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json',
-        'Content-Type': 'application/json', 'User-Agent': 'buscador-srn'
-      },
+      headers: Object.assign({ 'Content-Type': 'application/json' }, githubHeaders()),
       body: JSON.stringify({ ref: WORKFLOW_REF }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
+    if (res.ok && tokenProblem && tokenProblem.state === 'denied') tokenProblem = null;
+    readTokenState(res);
+    if (res.status === 403) tokenProblem = { state: 'denied' };
     if (!res.ok) throw new Error('HTTP ' + res.status);
     triggeredAt = Date.now();
     console.log('  Copia desactualizada: se pidió la actualización a GitHub Actions');
@@ -263,7 +301,7 @@ async function requestUpdate() {
 async function freshness(m) {
   let timer;
   await Promise.race([
-    checkSource().then(() => isOutdated(m) ? requestUpdate() : null),
+    Promise.all([checkToken(), checkSource().then(() => isOutdated(m) ? requestUpdate() : null)]),
     new Promise(r => { timer = setTimeout(r, SOURCE_WAIT_MS); })
   ]);
   clearTimeout(timer);
@@ -415,13 +453,13 @@ async function search(q) {
   return {
     value: [].concat(...parts),
     next: end < total ? m.tag + ':' + end : '',
-    total, sourceDate: m.sourceDate, freshness: await fresh
+    total, sourceDate: m.sourceDate, freshness: await fresh, tokenProblem
   };
 }
 
 async function status() {
   const m = await getManifest();
-  return { freshness: await freshness(m), sourceDate: m.sourceDate, rows: m.rows, srns: m.srns.size, tag: m.tag };
+  return { freshness: await freshness(m), tokenProblem, sourceDate: m.sourceDate, rows: m.rows, srns: m.srns.size, tag: m.tag };
 }
 
 module.exports = { search, status, normKey, bucketOf, FORMAT, BLOCK_ROWS, BUCKETS, INDEX_FIELDS };

@@ -77,4 +77,4 @@ Si la copia de EUDAMED quedó atrasada, el servidor puede pedirle a GitHub Actio
 2. Repository access: solo `Buscador-SRN`. Permissions > Repository > **Actions: Read and write**. Nada más.
 3. En Render: Environment > agregar `MIRROR_TOKEN` con ese token.
 
-El token vence en la fecha que elijas; cuando venza, hay que generar otro. Nunca lo guardes en el repositorio.
+El token vence en la fecha que elijas. La app muestra un aviso desde tres semanas antes, y también si venció o le faltan permisos: genera otro y reemplaza `MIRROR_TOKEN` en Render. Nunca lo guardes en el repositorio.
