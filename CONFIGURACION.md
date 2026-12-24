@@ -68,3 +68,13 @@ se seguirán guardando en `data/reports.log` igualmente.
 - Máximo 5 reportes por hora y dirección IP.
 - Máximo 16 KB por reporte (asunto 160 caracteres, detalles 4000).
 - Solo texto: no se aceptan capturas ni archivos adjuntos.
+
+## Actualización automática de los datos (opcional)
+
+Si la copia de EUDAMED quedó atrasada, el servidor puede pedirle a GitHub Actions que la actualice. Sin esta variable la app funciona igual: avisa la fecha de los datos y espera la próxima ejecución diaria.
+
+1. En GitHub: Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token.
+2. Repository access: solo `Buscador-SRN`. Permissions > Repository > **Actions: Read and write**. Nada más.
+3. En Render: Environment > agregar `MIRROR_TOKEN` con ese token.
+
+El token vence en la fecha que elijas. La app muestra un aviso desde tres semanas antes, y también si venció o le faltan permisos: genera otro y reemplaza `MIRROR_TOKEN` en Render. Nunca lo guardes en el repositorio.
