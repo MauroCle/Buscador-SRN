@@ -11,12 +11,22 @@ const REPO = process.env.MIRROR_REPO || 'MauroCle/Buscador-SRN';
 const LOCAL_DIR = process.env.MIRROR_DIR || ''; // local testing: folder written by build-mirror.js
 const RELEASES = 'https://github.com/' + REPO + '/releases';
 
+// Optional: a fine-grained GitHub token limited to this repo with "Actions:
+// read and write". With it, an outdated copy triggers its own update.
+const TOKEN = process.env.MIRROR_TOKEN || '';
+const WORKFLOW_REF = process.env.MIRROR_REF || 'main';
+const SOURCE_URL = 'https://api.datalake.sante.service.ec.europa.eu/eudamed-udi-full/?format=json&api-version=v1.0';
+
 const FORMAT = 1;
 const BLOCK_ROWS = 250;
 const BUCKETS = 4096;
 const INDEX_FIELDS = ['REFERENCE', 'PRIMARY_DI', 'BASIC_UDI', 'DEVICE_MODEL'];
 
 const MANIFEST_TTL_MS = 60 * 60 * 1000;
+const OUTDATED_TTL_MS = 2 * 60 * 1000; // look for the new copy often while it is being built
+const SOURCE_TTL_MS = 15 * 60 * 1000;
+const SOURCE_WAIT_MS = 2500;           // longest a search waits for the check
+const TRIGGER_EVERY_MS = 45 * 60 * 1000;
 const FAIL_TTL_MS = 30 * 1000;
 const SIGNED_URL_TTL_MS = 10 * 60 * 1000;
 const TIMEOUT_MS = 20000;
@@ -173,7 +183,7 @@ async function loadManifest() {
 
 async function getManifest() {
   const now = Date.now();
-  if (current && now - checkedAt < MANIFEST_TTL_MS) return current;
+  if (current && now - checkedAt < (isOutdated(current) ? OUTDATED_TTL_MS : MANIFEST_TTL_MS)) return current;
   if (!current && now - failedAt < FAIL_TTL_MS) throw new MirrorError('GitHub unavailable (recent failure)');
   if (!loading) {
     loading = loadManifest()
@@ -181,7 +191,7 @@ async function getManifest() {
       .catch(e => {
         failedAt = Date.now();
         // Keep serving the copy we know; look again in five minutes.
-        if (current) checkedAt = Date.now() - MANIFEST_TTL_MS + 5 * 60 * 1000;
+        if (current) checkedAt = Date.now() - (isOutdated(current) ? 0 : MANIFEST_TTL_MS - 5 * 60 * 1000);
         throw e.mirror ? e : new MirrorError(e.message);
       })
       .finally(() => { loading = null; });
@@ -189,6 +199,73 @@ async function getManifest() {
   if (current) { loading.catch(() => {}); return current; }
   await loading;
   return current;
+}
+
+/* ---------- Is our copy the newest one? ---------- */
+
+let sourceDate = 0;       // Last-Modified of EUDAMED's file (ms), 0 = unknown
+let sourceCheckedAt = 0;
+let sourceLoading = null;
+let triggeredAt = 0;      // last update request GitHub accepted
+let triggerTriedAt = 0;
+
+function isOutdated(m) {
+  // Last-Modified has whole seconds, hence the margin.
+  return sourceDate > Date.parse(m.sourceDate) + 1000;
+}
+
+// Asks EUDAMED for one byte only to read the date of its current file. That
+// makes weekends and holidays irrelevant: without a newer file we are up to date.
+function checkSource() {
+  if (Date.now() - sourceCheckedAt < SOURCE_TTL_MS) return Promise.resolve();
+  if (!sourceLoading) {
+    sourceLoading = (async () => {
+      const res = await fetch(SOURCE_URL, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      const date = Date.parse(res.headers.get('last-modified') || '');
+      // A server ignoring Range would start sending 1.9 GB: never read the body.
+      if (res.body) await res.body.cancel();
+      if (res.status !== 206 || !date) throw new Error('HTTP ' + res.status);
+      sourceDate = date;
+    })()
+      .catch(e => { sourceDate = 0; console.error('  No se pudo consultar la fecha de EUDAMED:', e.message); })
+      .finally(() => { sourceCheckedAt = Date.now(); sourceLoading = null; });
+  }
+  return sourceLoading;
+}
+
+async function requestUpdate() {
+  if (!TOKEN || Date.now() - triggerTriedAt < TRIGGER_EVERY_MS) return;
+  triggerTriedAt = Date.now();
+  try {
+    const res = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/mirror.yml/dispatches', {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + TOKEN, Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json', 'User-Agent': 'buscador-srn'
+      },
+      body: JSON.stringify({ ref: WORKFLOW_REF }),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    triggeredAt = Date.now();
+    console.log('  Copia desactualizada: se pidió la actualización a GitHub Actions');
+  } catch (e) {
+    console.error('  No se pudo pedir la actualización:', e.message);
+    triggerTriedAt = Date.now() - TRIGGER_EVERY_MS + 5 * 60 * 1000; // try again in 5 minutes
+  }
+}
+
+// 'latest' | 'updating' | 'outdated' | 'unknown'. Never fails nor blocks a search.
+async function freshness(m) {
+  let timer;
+  await Promise.race([
+    checkSource().then(() => isOutdated(m) ? requestUpdate() : null),
+    new Promise(r => { timer = setTimeout(r, SOURCE_WAIT_MS); })
+  ]);
+  clearTimeout(timer);
+  if (!sourceDate) return 'unknown';
+  if (!isOutdated(m)) return 'latest';
+  return Date.now() - triggeredAt < TRIGGER_EVERY_MS ? 'updating' : 'outdated';
 }
 
 /* ---------- Search ---------- */
@@ -267,6 +344,7 @@ async function indexRuns(m, field, value) {
 
 async function search(q) {
   let m = await getManifest();
+  const fresh = freshness(m); // runs alongside the search
   let offset = 0;
   if (q.cursor) {
     const i = q.cursor.lastIndexOf(':');
@@ -333,13 +411,13 @@ async function search(q) {
   return {
     value: [].concat(...parts),
     next: end < total ? m.tag + ':' + end : '',
-    total, sourceDate: m.sourceDate
+    total, sourceDate: m.sourceDate, freshness: await fresh
   };
 }
 
 async function status() {
   const m = await getManifest();
-  return { sourceDate: m.sourceDate, rows: m.rows, srns: m.srns.size, tag: m.tag };
+  return { freshness: await freshness(m), sourceDate: m.sourceDate, rows: m.rows, srns: m.srns.size, tag: m.tag };
 }
 
 module.exports = { search, status, normKey, bucketOf, FORMAT, BLOCK_ROWS, BUCKETS, INDEX_FIELDS };

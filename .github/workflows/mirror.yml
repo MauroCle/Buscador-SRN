@@ -8,7 +8,13 @@ on:
     # safety net: it stops early when the first one already published the file.
     - cron: '20 6 * * *'
     - cron: '20 10 * * *'
+  # Also requested by the app when it notices that its copy is outdated.
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the source has not changed
+        type: boolean
+        default: false
   push:
     branches: [data-mirror]
     paths: [scripts/build-mirror.js, device-mirror.js, .github/workflows/mirror.yml]
@@ -43,7 +49,7 @@ jobs:
           old=$(gh release download --pattern meta.json --output - 2>/dev/null | jq -r .etag || true)
           echo "source=$etag ($date) published=$old"
           { echo "etag=$etag"; echo "date=$date"; echo "tag=data-$(date -u +%Y%m%d-%H%M%S)"; } >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = schedule ] && [ -n "$etag" ] && [ "$etag" = "$old" ]; then
+          if [ "${{ github.event_name }}" != push ] && [ "${{ inputs.force }}" != true ] && [ -n "$etag" ] && [ "$etag" = "$old" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"

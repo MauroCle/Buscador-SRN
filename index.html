@@ -261,6 +261,7 @@
     </div>
 
     <p id="data-date" class="hidden mb-3 text-xs text-gray-500"></p>
+    <p id="data-notice" role="status" class="hidden mb-3 fade-in bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-sm text-yellow-900 leading-relaxed"></p>
 
     <div class="fallback-warning hidden mb-3 fade-in">
       <div class="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 flex items-start gap-3">
@@ -549,6 +550,9 @@
         'msg.downloading': 'Descargando datos de EUDAMED...',
         'warning.mirrorDown': 'Aviso: GitHub, donde se guarda la copia diaria de EUDAMED, no responde. Se est\u00e1 usando la API p\u00fablica de EUDAMED como respaldo: la b\u00fasqueda puede ser m\u00e1s lenta y tener esperas.',
         'msg.mirrorCut': 'La b\u00fasqueda se interrumpi\u00f3 porque GitHub dej\u00f3 de responder. Los {n} registros mostrados est\u00e1n incompletos; int\u00e9ntalo de nuevo en unos minutos.',
+        'data.latest': 'Datos de EUDAMED del {date} (\u00faltima versi\u00f3n publicada)',
+        'data.updating': 'Aviso: no son los datos m\u00e1s recientes. Se est\u00e1n usando los datos de EUDAMED del {date}, los \u00faltimos disponibles. Ya se pidi\u00f3 la actualizaci\u00f3n, que suele tardar unos 15 minutos; repite la b\u00fasqueda m\u00e1s tarde para ver los datos nuevos.',
+        'data.outdated': 'Aviso: no son los datos m\u00e1s recientes. EUDAMED public\u00f3 una versi\u00f3n m\u00e1s nueva, pero a\u00fan no est\u00e1 disponible aqu\u00ed. Se est\u00e1n usando los datos del {date}, los \u00faltimos disponibles.',
         'data.asOf': 'Datos de EUDAMED actualizados al {date}',
         'data.stale': 'Atenci\u00f3n: los datos de EUDAMED son del {date}. La actualizaci\u00f3n diaria lleva varios d\u00edas sin ejecutarse.',
         'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
@@ -682,6 +686,9 @@
         'msg.downloading': 'Downloading data from EUDAMED...',
         'warning.mirrorDown': 'Warning: GitHub, where the daily copy of EUDAMED is stored, is not responding. The public EUDAMED API is being used as a fallback: searches may be slower and may have to wait.',
         'msg.mirrorCut': 'The search was interrupted because GitHub stopped responding. The {n} records shown are incomplete; try again in a few minutes.',
+        'data.latest': 'EUDAMED data from {date} (latest published version)',
+        'data.updating': 'Notice: this is not the most recent data. EUDAMED data from {date} is being used, the latest available. An update has been requested and usually takes about 15 minutes; repeat the search later to see the new data.',
+        'data.outdated': 'Notice: this is not the most recent data. EUDAMED has published a newer version, but it is not available here yet. Data from {date} is being used, the latest available.',
         'data.asOf': 'EUDAMED data as of {date}',
         'data.stale': 'Attention: the EUDAMED data is from {date}. The daily update has not run for several days.',
         'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
@@ -815,6 +822,9 @@
         'msg.downloading': 'A transferir dados da EUDAMED...',
         'warning.mirrorDown': 'Aviso: o GitHub, onde est\u00e1 guardada a c\u00f3pia di\u00e1ria da EUDAMED, n\u00e3o responde. A API p\u00fablica da EUDAMED est\u00e1 a ser usada como alternativa: a pesquisa pode ser mais lenta e ter esperas.',
         'msg.mirrorCut': 'A pesquisa foi interrompida porque o GitHub deixou de responder. Os {n} registos apresentados est\u00e3o incompletos; tente novamente dentro de alguns minutos.',
+        'data.latest': 'Dados da EUDAMED de {date} (\u00faltima vers\u00e3o publicada)',
+        'data.updating': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. Est\u00e3o a ser usados os dados da EUDAMED de {date}, os \u00faltimos dispon\u00edveis. A atualiza\u00e7\u00e3o j\u00e1 foi pedida e costuma demorar cerca de 15 minutos; repita a pesquisa mais tarde para ver os dados novos.',
+        'data.outdated': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. A EUDAMED publicou uma vers\u00e3o mais nova, mas ainda n\u00e3o est\u00e1 dispon\u00edvel aqui. Est\u00e3o a ser usados os dados de {date}, os \u00faltimos dispon\u00edveis.',
         'data.asOf': 'Dados da EUDAMED atualizados a {date}',
         'data.stale': 'Aten\u00e7\u00e3o: os dados da EUDAMED s\u00e3o de {date}. A atualiza\u00e7\u00e3o di\u00e1ria n\u00e3o \u00e9 executada h\u00e1 v\u00e1rios dias.',
         'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
@@ -1750,15 +1760,23 @@
     var mirrorDownAt = 0;
     function mirrorIsDown() { return Date.now() - mirrorDownAt < MIRROR_RECHECK_MS; }
 
-    function showDataDate(iso) {
+    // freshness comes from the server, which compares our copy with EUDAMED's
+    // current file. The age only matters when that check was not possible.
+    function showDataDate(iso, freshness) {
       var d = new Date(iso);
       if (isNaN(d.getTime())) return;
-      var stale = Date.now() - d.getTime() > MIRROR_STALE_MS;
-      var el = document.getElementById('data-date');
-      el.textContent = t(stale ? 'data.stale' : 'data.asOf', { date: d.toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG) });
-      el.classList.toggle('text-gray-500', !stale);
-      el.classList.toggle('text-red-600', stale);
-      el.classList.remove('hidden');
+      var key = { latest: 'data.latest', updating: 'data.updating', outdated: 'data.outdated' }[freshness];
+      if (!key) key = Date.now() - d.getTime() > MIRROR_STALE_MS ? 'data.stale' : 'data.asOf';
+      var isNotice = key !== 'data.latest' && key !== 'data.asOf';
+      var line = document.getElementById('data-date');
+      var notice = document.getElementById('data-notice');
+      (isNotice ? notice : line).textContent = t(key, { date: d.toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG) });
+      line.classList.toggle('hidden', isNotice);
+      notice.classList.toggle('hidden', !isNotice);
+    }
+    function hideDataDate() {
+      document.getElementById('data-date').classList.add('hidden');
+      document.getElementById('data-notice').classList.add('hidden');
     }
 
     async function fetchMirrorPage(q, signal) {
@@ -1774,7 +1792,7 @@
           var resp = await fetch('/api/devices?' + parts.join('&'), { signal: signal });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           var data = await resp.json();
-          showDataDate(data.sourceDate);
+          showDataDate(data.sourceDate, data.freshness);
           return { items: data.value, next: data.next ? MIRROR_NEXT + data.next : '', scanned: data.value.length };
         } catch (e) {
           if (e.name === 'AbortError') throw e;
@@ -1798,6 +1816,7 @@
         } catch (e) {
           if (e.name === 'AbortError') throw e;
           mirrorDownAt = Date.now();
+          if (!e.mirrorCut) hideDataDate(); // the fallback's data is live
           if (e.mirrorCut) throw e;
         }
       }
