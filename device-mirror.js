@@ -25,6 +25,7 @@ const INDEX_FIELDS = ['REFERENCE', 'PRIMARY_DI', 'BASIC_UDI', 'DEVICE_MODEL'];
 const MANIFEST_TTL_MS = 60 * 60 * 1000;
 const OUTDATED_TTL_MS = 2 * 60 * 1000; // look for the new copy often while it is being built
 const SOURCE_TTL_MS = 15 * 60 * 1000;
+const SOURCE_RETRY_MS = 2 * 60 * 1000;  // after a failed check
 const SOURCE_WAIT_MS = 2500;           // longest a search waits for the check
 const TRIGGER_EVERY_MS = 45 * 60 * 1000;
 const FAIL_TTL_MS = 30 * 1000;
@@ -205,6 +206,7 @@ async function getManifest() {
 
 let sourceDate = 0;       // Last-Modified of EUDAMED's file (ms), 0 = unknown
 let sourceCheckedAt = 0;
+let sourceFailed = false; // EUDAMED did not answer the last check
 let sourceLoading = null;
 let triggeredAt = 0;      // last update request GitHub accepted
 let triggerTriedAt = 0;
@@ -217,7 +219,7 @@ function isOutdated(m) {
 // Asks EUDAMED for one byte only to read the date of its current file. That
 // makes weekends and holidays irrelevant: without a newer file we are up to date.
 function checkSource() {
-  if (Date.now() - sourceCheckedAt < SOURCE_TTL_MS) return Promise.resolve();
+  if (Date.now() - sourceCheckedAt < (sourceFailed ? SOURCE_RETRY_MS : SOURCE_TTL_MS)) return Promise.resolve();
   if (!sourceLoading) {
     sourceLoading = (async () => {
       const res = await fetch(SOURCE_URL, { headers: { Range: 'bytes=0-0' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -226,8 +228,9 @@ function checkSource() {
       if (res.body) await res.body.cancel();
       if (res.status !== 206 || !date) throw new Error('HTTP ' + res.status);
       sourceDate = date;
+      sourceFailed = false;
     })()
-      .catch(e => { sourceDate = 0; console.error('  No se pudo consultar la fecha de EUDAMED:', e.message); })
+      .catch(e => { sourceFailed = true; console.error('  No se pudo consultar la fecha de EUDAMED:', e.message); })
       .finally(() => { sourceCheckedAt = Date.now(); sourceLoading = null; });
   }
   return sourceLoading;
@@ -255,7 +258,8 @@ async function requestUpdate() {
   }
 }
 
-// 'latest' | 'updating' | 'outdated' | 'unknown'. Never fails nor blocks a search.
+// 'latest' | 'updating' | 'outdated' | 'unverified' (EUDAMED does not answer)
+// | 'checking' (no answer yet). Never fails nor blocks a search.
 async function freshness(m) {
   let timer;
   await Promise.race([
@@ -263,9 +267,9 @@ async function freshness(m) {
     new Promise(r => { timer = setTimeout(r, SOURCE_WAIT_MS); })
   ]);
   clearTimeout(timer);
-  if (!sourceDate) return 'unknown';
-  if (!isOutdated(m)) return 'latest';
-  return Date.now() - triggeredAt < TRIGGER_EVERY_MS ? 'updating' : 'outdated';
+  if (isOutdated(m)) return Date.now() - triggeredAt < TRIGGER_EVERY_MS ? 'updating' : 'outdated';
+  if (sourceFailed) return 'unverified';
+  return sourceDate ? 'latest' : 'checking';
 }
 
 /* ---------- Search ---------- */

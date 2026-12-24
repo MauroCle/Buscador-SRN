@@ -554,7 +554,7 @@
         'data.updating': 'Aviso: no son los datos m\u00e1s recientes. Se est\u00e1n usando los datos de EUDAMED del {date}, los \u00faltimos disponibles. Ya se pidi\u00f3 la actualizaci\u00f3n, que suele tardar unos 15 minutos; repite la b\u00fasqueda m\u00e1s tarde para ver los datos nuevos.',
         'data.outdated': 'Aviso: no son los datos m\u00e1s recientes. EUDAMED public\u00f3 una versi\u00f3n m\u00e1s nueva, pero a\u00fan no est\u00e1 disponible aqu\u00ed. Se est\u00e1n usando los datos del {date}, los \u00faltimos disponibles.',
         'data.asOf': 'Datos de EUDAMED actualizados al {date}',
-        'data.stale': 'Atenci\u00f3n: los datos de EUDAMED son del {date}. La actualizaci\u00f3n diaria lleva varios d\u00edas sin ejecutarse.',
+        'data.unverified': 'EUDAMED no responde en este momento, as\u00ed que no pudimos comprobar si hay datos m\u00e1s nuevos. Est\u00e1s viendo los \u00faltimos que tenemos, del {date}.',
         'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
         'warning.rateLimit': 'En espera de la API p\u00fablica de EUDAMED: faltan {n} segundos. No se est\u00e1n enviando nuevas solicitudes.',
         'msg.eudamedDown': 'EUDAMED no est\u00e1 disponible en este momento (la Comisi\u00f3n Europea muestra \u201cServer temporarily unavailable\u201d). No es un problema de esta aplicaci\u00f3n; int\u00e9ntalo m\u00e1s tarde.',
@@ -690,7 +690,7 @@
         'data.updating': 'Notice: this is not the most recent data. EUDAMED data from {date} is being used, the latest available. An update has been requested and usually takes about 15 minutes; repeat the search later to see the new data.',
         'data.outdated': 'Notice: this is not the most recent data. EUDAMED has published a newer version, but it is not available here yet. Data from {date} is being used, the latest available.',
         'data.asOf': 'EUDAMED data as of {date}',
-        'data.stale': 'Attention: the EUDAMED data is from {date}. The daily update has not run for several days.',
+        'data.unverified': 'EUDAMED is not responding right now, so we could not check for newer data. You are seeing the latest we have, from {date}.',
         'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
         'warning.rateLimit': 'Waiting for the EUDAMED public API: {n} seconds remaining. No new requests are being sent.',
         'msg.eudamedDown': 'EUDAMED is currently unavailable (the European Commission shows \u201cServer temporarily unavailable\u201d). This is not a problem with this app; try again later.',
@@ -826,7 +826,7 @@
         'data.updating': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. Est\u00e3o a ser usados os dados da EUDAMED de {date}, os \u00faltimos dispon\u00edveis. A atualiza\u00e7\u00e3o j\u00e1 foi pedida e costuma demorar cerca de 15 minutos; repita a pesquisa mais tarde para ver os dados novos.',
         'data.outdated': 'Aviso: estes n\u00e3o s\u00e3o os dados mais recentes. A EUDAMED publicou uma vers\u00e3o mais nova, mas ainda n\u00e3o est\u00e1 dispon\u00edvel aqui. Est\u00e3o a ser usados os dados de {date}, os \u00faltimos dispon\u00edveis.',
         'data.asOf': 'Dados da EUDAMED atualizados a {date}',
-        'data.stale': 'Aten\u00e7\u00e3o: os dados da EUDAMED s\u00e3o de {date}. A atualiza\u00e7\u00e3o di\u00e1ria n\u00e3o \u00e9 executada h\u00e1 v\u00e1rios dias.',
+        'data.unverified': 'A EUDAMED n\u00e3o responde neste momento, por isso n\u00e3o foi poss\u00edvel verificar se h\u00e1 dados mais recentes. Est\u00e1 a ver os \u00faltimos que temos, de {date}.',
         'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
         'warning.rateLimit': 'A aguardar a API p\u00fablica da EUDAMED: faltam {n} segundos. N\u00e3o est\u00e3o a ser enviados novos pedidos.',
         'msg.eudamedDown': 'A EUDAMED n\u00e3o est\u00e1 dispon\u00edvel neste momento (a Comiss\u00e3o Europeia mostra \u201cServer temporarily unavailable\u201d). N\u00e3o \u00e9 um problema desta aplica\u00e7\u00e3o; tente novamente mais tarde.',
@@ -1755,18 +1755,16 @@
     // Daily copy of EUDAMED kept in GitHub Releases and searched by server.js
     // (/api/devices). Rows use the same keys as the official /udi API.
     var MIRROR_RECHECK_MS = 60 * 1000;
-    var MIRROR_STALE_MS = 4 * 24 * 60 * 60 * 1000;
     var MIRROR_NEXT = 'mirror|';
     var mirrorDownAt = 0;
     function mirrorIsDown() { return Date.now() - mirrorDownAt < MIRROR_RECHECK_MS; }
 
     // freshness comes from the server, which compares our copy with EUDAMED's
-    // current file. The age only matters when that check was not possible.
+    // current file.
     function showDataDate(iso, freshness) {
       var d = new Date(iso);
       if (isNaN(d.getTime())) return;
-      var key = { latest: 'data.latest', updating: 'data.updating', outdated: 'data.outdated' }[freshness];
-      if (!key) key = Date.now() - d.getTime() > MIRROR_STALE_MS ? 'data.stale' : 'data.asOf';
+      var key = { latest: 'data.latest', updating: 'data.updating', outdated: 'data.outdated', unverified: 'data.unverified' }[freshness] || 'data.asOf';
       var isNotice = key !== 'data.latest' && key !== 'data.asOf';
       var line = document.getElementById('data-date');
       var notice = document.getElementById('data-notice');
