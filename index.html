@@ -1401,12 +1401,13 @@
             results.push(buildRow(it.MF_SRN || srn, it));
           }
 
-          renderTable();
+          // Redrawing a huge table on every page is slow; the end always draws it.
+          if (results.length <= 5000 || !page.next) renderTable();
           setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
           if (page.next) {
             query.next = page.next;
-            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
+            await sleep(pageDelay(page.next));
           } else { break; }
         }
 
@@ -1472,12 +1473,13 @@
             results.push(buildRow(it.MF_SRN || '', it));
           }
 
-          renderTable();
+          // Redrawing a huge table on every page is slow; the end always draws it.
+          if (results.length <= 5000 || !page.next) renderTable();
           setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
           if (page.next) {
             query.next = page.next;
-            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
+            await sleep(pageDelay(page.next));
           } else { break; }
         }
 
@@ -1556,12 +1558,13 @@
             results.push(buildRow(it.MF_SRN || srn, it));
           }
 
-          renderTable();
+          // Redrawing a huge table on every page is slow; the end always draws it.
+          if (results.length <= 5000 || !page.next) renderTable();
           setLoading(t('msg.recordsLoaded', { n: results.length, next: page.next ? t('msg.nextPage') : t('status.processing') }));
 
           if (page.next) {
             query.next = page.next;
-            await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
+            await sleep(pageDelay(page.next));
           } else { break; }
         }
 
@@ -1767,6 +1770,10 @@
     var MIRROR_RECHECK_MS = 60 * 1000;
     var MIRROR_NEXT = 'mirror|';
     var mirrorDownAt = 0;
+    function pageDelay(next) {
+      if (next.indexOf(MIRROR_NEXT) === 0) return 0; // our own data: no rate limit
+      return deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS;
+    }
     function mirrorIsDown() { return Date.now() - mirrorDownAt < MIRROR_RECHECK_MS; }
 
     // freshness comes from the server, which compares our copy with EUDAMED's
@@ -2532,7 +2539,7 @@
               setBatchProgress(completedCount, batchSrnList.length, t('msg.batchRecords', { srn: srn, n: srnCount }));
               if (page.next) {
                 query.next = page.next;
-                await sleep(deviceSource === 'ui' ? UI_DELAY_MS : BATCH_MS);
+                await sleep(pageDelay(page.next));
               } else { break; }
             }
             showBatchLog('  ' + t('msg.batchOk', { srn: srn, n: srnCount }));
