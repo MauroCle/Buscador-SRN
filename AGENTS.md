@@ -14,6 +14,7 @@ SPA that looks up EUDAMED medical devices by SRN, plus a small Node server that 
 - `server.js` — static file server, `/api/proxy?url=...`, `POST /api/report`, and the weekly digest scheduler. Any file in the repo root is directly servable except `/data/`; there is no route table.
 - `device-mirror.js` — server module behind `/api/devices`: reads the daily device mirror from GitHub Releases. `scripts/build-mirror.js` builds that mirror; `.github/workflows/mirror.yml` runs it daily.
 - `novedades.html` — changelog page with its own copy of the changelog data and a small, separate dictionary for its chrome only.
+- `icon.svg` (header and tab), `favicon.ico`, `apple-touch-icon.png` — same drawing; update all three together. The visible name is "Buscador de Dispositivos EUDAMED" (`app.title`), but the repository keeps the name `Buscador-SRN`: `device-mirror.js` downloads its releases from there.
 - `countries.json` — negative string country ID → name, fetched on load into `TRANSLATIONS.PLACED_ON_THE_MARKET_ID`.
 - `Scripts Excel/` — archived Apps Script experiments, not part of the app. `Script1.txt` is readable reference but uses a different upstream endpoint (`devices/udiDiData`); `Script2.txt` is corrupted (quotes/brackets stripped) and must not be copied as working code.
 

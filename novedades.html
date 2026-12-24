@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>What's new - SRN Search EUDAMED</title>
+  <title>What's new - EUDAMED Device Search</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -14,8 +17,6 @@
     /* Light header: the original look, used by default */
     .app-header { position: relative; background: #ffffff; border-bottom: 1px solid #e5e7eb; }
     .app-header > div { position: relative; z-index: 1; }
-    .hdr-icon-box { display: none; }
-    .hdr-icon { color: #2563eb; }
     .hdr-title { color: #1f2937; }
     .hdr-subtitle { color: #6b7280; }
     .hdr-meta { color: #9ca3af; }
@@ -38,8 +39,6 @@
     body.theme-dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     body.theme-dark .app-header { background: linear-gradient(110deg, #0f172a 0%, #1e293b 48%, #312e81 100%); border-bottom-color: rgba(255,255,255,.12); }
     body.theme-dark .app-header::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% -40%, rgba(129,140,248,0.35), transparent 55%); pointer-events: none; }
-    body.theme-dark .hdr-icon-box { display: flex; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
-    body.theme-dark .hdr-icon { color: #c7d2fe; }
     body.theme-dark .hdr-title { color: #ffffff; }
     body.theme-dark .hdr-subtitle { color: #cbd5e1; }
     body.theme-dark .hdr-meta { color: #94a3b8; }
@@ -139,7 +138,7 @@
     var LS_THEME = 'eudamed_theme';
     var I18N = {
       es: {
-        'news.pageTitle': 'Novedades - Buscador SRN EUDAMED',
+        'news.pageTitle': 'Novedades - Buscador de Dispositivos EUDAMED',
         'news.title': 'Novedades',
         'news.subtitle': 'Cambios importantes en cada versi\u00f3n',
         'news.back': 'Volver al Buscador',
@@ -148,7 +147,7 @@
         'report.button': 'Reportar error'
       },
       en: {
-        'news.pageTitle': "What's new - SRN Search EUDAMED",
+        'news.pageTitle': "What's new - EUDAMED Device Search",
         'news.title': "What's new",
         'news.subtitle': 'Important changes in each version',
         'news.back': 'Back to the search tool',
@@ -157,10 +156,10 @@
         'report.button': 'Report a bug'
       },
       pt: {
-        'news.pageTitle': 'Novidades - Pesquisa SRN EUDAMED',
+        'news.pageTitle': 'Novidades - Pesquisa de Dispositivos EUDAMED',
         'news.title': 'Novidades',
         'news.subtitle': 'Altera\u00e7\u00f5es importantes em cada vers\u00e3o',
-        'news.back': 'Voltar \u00e0 Pesquisa SRN',
+        'news.back': 'Voltar \u00e0 Pesquisa',
         'settings.themeDark': 'Ativar modo escuro',
         'settings.themeLight': 'Ativar modo claro',
         'report.button': 'Reportar erro'
@@ -206,6 +205,7 @@
 
     var LS_CHANGELOG_KEY = 'eudamed_changelog_viewed';
     var CHANGELOG = [
+      { date: '24/12/2026', version: 'v5.4.1', text: 'La aplicaci\u00f3n pasa a llamarse Buscador de Dispositivos EUDAMED y tiene icono propio. Las b\u00fasquedas funcionan igual.' },
       { date: '24/12/2026', version: 'v5.4', text: 'Las b\u00fasquedas de dispositivos usan una copia diaria del archivo oficial completo de EUDAMED, sin l\u00edmites de solicitudes: por SRN, n\u00famero de referencia de cat\u00e1logo, UDI-DI principal, UDI-DI b\u00e1sico y modelo de dispositivo, y tambi\u00e9n en b\u00fasqueda m\u00faltiple. Se muestra la fecha de los datos y se avisa si EUDAMED ya public\u00f3 una versi\u00f3n m\u00e1s reciente. Si GitHub, donde se guarda la copia, no responde, se avisa y se usa la API p\u00fablica de EUDAMED como respaldo.' },
       { date: '30/11/2026', version: 'v5.3.2', text: 'DG SANTE ha avisado de una interrupci\u00f3n del servicio /eudamed/udi: la b\u00fasqueda usa autom\u00e1ticamente la API p\u00fablica de EUDAMED como respaldo, respeta sus l\u00edmites de tasa y vuelve a la API oficial en cuanto se restaure; direcci\u00f3n obtenida de /eudamed/actors. El bot\u00f3n de reporte de errores est\u00e1 desactivado temporalmente. Al usar la API p\u00fablica de respaldo se muestra un aviso amarillo persistente sobre el estado de procesamiento. El endpoint de datos del operador se elige seg\u00fan la API que respondi\u00f3 al inicio, con respaldo por 404 y sin repetir 404. Los 429 muestran la espera en el aviso amarillo y pausan las llamadas hasta que venza el tiempo indicado. Si se intenta buscar durante la espera, se conserva el resultado anterior y se muestra el aviso.' },
       { date: '19/11/2026', version: 'v5.3.1', text: 'Bot\u00f3n flotante para reportar errores; los reportes se guardan como texto en el servidor y se env\u00eda un resumen semanal por correo.' },
