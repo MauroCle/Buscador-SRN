@@ -114,7 +114,7 @@
       </div>
       <div class="flex items-center gap-2 shrink-0">
         <div class="hidden md:block text-right text-xs hdr-meta leading-tight">
-          <div>v5.3.2</div>
+          <div>v5.4</div>
           <div>Data Lake EUDAMED</div>
         </div>
         <div class="relative flex items-center">
@@ -259,6 +259,8 @@
         </div>
       </div>
     </div>
+
+    <p id="data-date" class="hidden mb-3 text-xs text-gray-500"></p>
 
     <div class="fallback-warning hidden mb-3 fade-in">
       <div class="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 flex items-start gap-3">
@@ -450,10 +452,10 @@
   </div>
 
   <script>
-    var APP_VERSION = 'v5.3.2';
+    var APP_VERSION = 'v5.4';
     var REPORT_ENABLED = false; // Bug-report UI disabled; server endpoint kept for later.
     var LS_CHANGELOG_KEY = 'eudamed_changelog_viewed';
-    var CHANGELOG_VERSIONS = ['v5.3.2', 'v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
+    var CHANGELOG_VERSIONS = ['v5.4', 'v5.3.2', 'v5.3.1', 'v5.3', 'v5.2.2', 'v5.2.1', 'v5.2'];
 
     // UI translations only. EUDAMED coded values, Yes/No and API language stay unchanged.
     var LS_LANG = 'eudamed_lang';
@@ -545,6 +547,10 @@
         'msg.enterSrn': 'Introduce un SRN o selecciona un campo de b\u00fasqueda.',
         'msg.enterValue': 'Introduce un valor para buscar.',
         'msg.downloading': 'Descargando datos de EUDAMED...',
+        'warning.mirrorDown': 'Aviso: GitHub, donde se guarda la copia diaria de EUDAMED, no responde. Se est\u00e1 usando la API p\u00fablica de EUDAMED como respaldo: la b\u00fasqueda puede ser m\u00e1s lenta y tener esperas.',
+        'msg.mirrorCut': 'La b\u00fasqueda se interrumpi\u00f3 porque GitHub dej\u00f3 de responder. Los {n} registros mostrados est\u00e1n incompletos; int\u00e9ntalo de nuevo en unos minutos.',
+        'data.asOf': 'Datos de EUDAMED actualizados al {date}',
+        'data.stale': 'Atenci\u00f3n: los datos de EUDAMED son del {date}. La actualizaci\u00f3n diaria lleva varios d\u00edas sin ejecutarse.',
         'warning.fallback': 'Aviso: la API oficial de EUDAMED no est\u00e1 disponible; se est\u00e1 usando la API p\u00fablica como respaldo. La obtenci\u00f3n de datos puede ser m\u00e1s lenta de lo habitual.',
         'warning.rateLimit': 'En espera de la API p\u00fablica de EUDAMED: faltan {n} segundos. No se est\u00e1n enviando nuevas solicitudes.',
         'msg.eudamedDown': 'EUDAMED no est\u00e1 disponible en este momento (la Comisi\u00f3n Europea muestra \u201cServer temporarily unavailable\u201d). No es un problema de esta aplicaci\u00f3n; int\u00e9ntalo m\u00e1s tarde.',
@@ -674,6 +680,10 @@
         'msg.enterSrn': 'Enter an SRN or select a search field.',
         'msg.enterValue': 'Enter a value to search for.',
         'msg.downloading': 'Downloading data from EUDAMED...',
+        'warning.mirrorDown': 'Warning: GitHub, where the daily copy of EUDAMED is stored, is not responding. The public EUDAMED API is being used as a fallback: searches may be slower and may have to wait.',
+        'msg.mirrorCut': 'The search was interrupted because GitHub stopped responding. The {n} records shown are incomplete; try again in a few minutes.',
+        'data.asOf': 'EUDAMED data as of {date}',
+        'data.stale': 'Attention: the EUDAMED data is from {date}. The daily update has not run for several days.',
         'warning.fallback': 'Warning: the official EUDAMED API is unavailable; the public EUDAMED API is being used as a fallback. Data retrieval may be slower than usual.',
         'warning.rateLimit': 'Waiting for the EUDAMED public API: {n} seconds remaining. No new requests are being sent.',
         'msg.eudamedDown': 'EUDAMED is currently unavailable (the European Commission shows \u201cServer temporarily unavailable\u201d). This is not a problem with this app; try again later.',
@@ -803,6 +813,10 @@
         'msg.enterSrn': 'Introduza um SRN ou selecione um campo de pesquisa.',
         'msg.enterValue': 'Introduza um valor para pesquisar.',
         'msg.downloading': 'A transferir dados da EUDAMED...',
+        'warning.mirrorDown': 'Aviso: o GitHub, onde est\u00e1 guardada a c\u00f3pia di\u00e1ria da EUDAMED, n\u00e3o responde. A API p\u00fablica da EUDAMED est\u00e1 a ser usada como alternativa: a pesquisa pode ser mais lenta e ter esperas.',
+        'msg.mirrorCut': 'A pesquisa foi interrompida porque o GitHub deixou de responder. Os {n} registos apresentados est\u00e3o incompletos; tente novamente dentro de alguns minutos.',
+        'data.asOf': 'Dados da EUDAMED atualizados a {date}',
+        'data.stale': 'Aten\u00e7\u00e3o: os dados da EUDAMED s\u00e3o de {date}. A atualiza\u00e7\u00e3o di\u00e1ria n\u00e3o \u00e9 executada h\u00e1 v\u00e1rios dias.',
         'warning.fallback': 'Aviso: a API oficial da EUDAMED est\u00e1 indispon\u00edvel; a API p\u00fablica est\u00e1 a ser usada como alternativa. A obten\u00e7\u00e3o de dados pode ser mais lenta do que o normal.',
         'warning.rateLimit': 'A aguardar a API p\u00fablica da EUDAMED: faltam {n} segundos. N\u00e3o est\u00e3o a ser enviados novos pedidos.',
         'msg.eudamedDown': 'A EUDAMED n\u00e3o est\u00e1 dispon\u00edvel neste momento (a Comiss\u00e3o Europeia mostra \u201cServer temporarily unavailable\u201d). N\u00e3o \u00e9 um problema desta aplica\u00e7\u00e3o; tente novamente mais tarde.',
@@ -1256,7 +1270,7 @@
       for (var i = 0; i < bars.length; i++) {
         bars[i].classList.remove('hidden');
         var p = bars[i].querySelector('[data-i18n="warning.fallback"]');
-        if (p) p.textContent = msg || t('warning.fallback');
+        if (p) p.textContent = msg || t(mirrorIsDown() ? 'warning.mirrorDown' : 'warning.fallback');
       }
     }
     function hideFallbackWarning() {
@@ -1391,7 +1405,10 @@
           rateLimited = true; // not a real 'no results'
           showEmpty(e.message);
         }
-        if (e.name !== 'AbortError' && results.length === 0) {
+        if (e.mirrorCut) {
+          showError(t('msg.mirrorCut', { n: results.length }));
+          hideStatus();
+        } else if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
         }
@@ -1459,7 +1476,10 @@
           rateLimited = true; // not a real 'no results'
           showEmpty(e.message);
         }
-        if (e.name !== 'AbortError' && results.length === 0) {
+        if (e.mirrorCut) {
+          showError(t('msg.mirrorCut', { n: results.length }));
+          hideStatus();
+        } else if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
         }
@@ -1540,7 +1560,10 @@
           rateLimited = true; // not a real 'no results'
           showEmpty(e.message);
         }
-        if (e.name !== 'AbortError' && results.length === 0) {
+        if (e.mirrorCut) {
+          showError(t('msg.mirrorCut', { n: results.length }));
+          hideStatus();
+        } else if (e.name !== 'AbortError' && results.length === 0) {
           showError(t('msg.error', { msg: e.message }));
           hideStatus();
         }
@@ -1719,9 +1742,66 @@
       return String(v || '').toLowerCase().indexOf(String(q.value).toLowerCase()) !== -1;
     }
 
-    // Returns { items, next, scanned }. On a 404 from /eudamed/udi it switches
+    // Daily copy of EUDAMED kept in GitHub Releases and searched by server.js
+    // (/api/devices). Rows use the same keys as the official /udi API.
+    var MIRROR_RECHECK_MS = 60 * 1000;
+    var MIRROR_STALE_MS = 4 * 24 * 60 * 60 * 1000;
+    var MIRROR_NEXT = 'mirror|';
+    var mirrorDownAt = 0;
+    function mirrorIsDown() { return Date.now() - mirrorDownAt < MIRROR_RECHECK_MS; }
+
+    function showDataDate(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return;
+      var stale = Date.now() - d.getTime() > MIRROR_STALE_MS;
+      var el = document.getElementById('data-date');
+      el.textContent = t(stale ? 'data.stale' : 'data.asOf', { date: d.toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG) });
+      el.classList.toggle('text-gray-500', !stale);
+      el.classList.toggle('text-red-600', stale);
+      el.classList.remove('hidden');
+    }
+
+    async function fetchMirrorPage(q, signal) {
+      var parts = [];
+      if (q.srn) parts.push('srn=' + encodeURIComponent(q.srn));
+      if (q.field) parts.push('field=' + encodeURIComponent(q.field), 'value=' + encodeURIComponent(q.value));
+      if (q.next) parts.push('cursor=' + encodeURIComponent(q.next.slice(MIRROR_NEXT.length)));
+      // The server already retries GitHub. Only insist when a search is under
+      // way, because its rows cannot be continued from another source.
+      var tries = q.next ? 3 : 1;
+      for (var i = 1; ; i++) {
+        try {
+          var resp = await fetch('/api/devices?' + parts.join('&'), { signal: signal });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          var data = await resp.json();
+          showDataDate(data.sourceDate);
+          return { items: data.value, next: data.next ? MIRROR_NEXT + data.next : '', scanned: data.value.length };
+        } catch (e) {
+          if (e.name === 'AbortError') throw e;
+          if (i >= tries) { e.mirrorCut = !!q.next; throw e; }
+          await sleep(2000 * i);
+        }
+      }
+    }
+
+    // Returns { items, next, scanned }. The daily mirror goes first; without
+    // it, the official API is tried. On a 404 from /eudamed/udi it switches
     // permanently to the public web API for the rest of the session.
     async function fetchDevicePage(q, signal) {
+      var mirrorPage = q.next && q.next.indexOf(MIRROR_NEXT) === 0;
+      if (mirrorPage || (!q.next && !mirrorIsDown())) {
+        try {
+          var found = await fetchMirrorPage(q, signal);
+          deviceSource = 'data'; // same row format as the official API
+          mirrorDownAt = 0;
+          return found;
+        } catch (e) {
+          if (e.name === 'AbortError') throw e;
+          mirrorDownAt = Date.now();
+          if (e.mirrorCut) throw e;
+        }
+      }
+      if (!q.next) showFallbackWarning();
       // DG SANTE announced /udi is down for a service disruption and will be
       // restored. Keep probing it occasionally so the app returns to the
       // official API by itself without requiring a page reload.
@@ -2396,6 +2476,7 @@
           setBatchProgress(completedCount, batchSrnList.length, t('msg.batchProcessing', { srn: srn }));
           showBatchLog('[' + (i + 1) + '/' + batchSrnList.length + '] ' + srn);
 
+          var srnCount = 0;
           try {
             var query = { srn: srn };
             var addr = '';
@@ -2403,7 +2484,6 @@
             // Official Data API first; the public web API only as a fallback.
             addr = await fetchAddressFor(srn, batchAbortCtrl.signal);
 
-            var srnCount = 0;
             while (true) {
               if (!batchSearching) break;
               var page = await fetchDevicePageResumable(query, batchAbortCtrl.signal, batchCancelled);
@@ -2426,7 +2506,8 @@
             showBatchLog('  ' + t('msg.batchOperator'));
             await fetchActorInfo(srn, batchAbortCtrl.signal, batchRawItems);
           } catch (e) {
-            showBatchLog('  \u2717 ' + srn + ': ' + e.message);
+            showBatchLog('  \u2717 ' + srn + ': ' + (e.mirrorCut ? t('msg.mirrorCut', { n: srnCount }) : e.message));
+            if (e.mirrorCut) showError(srn + ': ' + t('msg.mirrorCut', { n: srnCount }));
           }
           completedCount++;
           renderBatchTable();

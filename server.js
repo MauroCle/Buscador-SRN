@@ -3,6 +3,8 @@ const https = require('https');
 const tls = require('tls');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
+const mirror = require('./device-mirror.js');
 
 const PORT = 3000;
 const DATA_DIR = path.join(__dirname, 'data');
@@ -388,6 +390,32 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ error: err.message }));
     }
     return;
+  }
+
+  // Device search over the daily mirror stored in GitHub Releases.
+  if (parsed.pathname === '/api/devices' || parsed.pathname === '/api/devices/status') {
+    const send = (code, obj) => {
+      const headers = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+      let body = Buffer.from(JSON.stringify(obj));
+      if (body.length > 2048 && /\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) {
+        body = zlib.gzipSync(body, { level: 4 });
+        headers['Content-Encoding'] = 'gzip';
+      }
+      res.writeHead(code, headers);
+      res.end(body);
+    };
+    try {
+      if (parsed.pathname === '/api/devices/status') return send(200, await mirror.status());
+      const arg = name => String(parsed.searchParams.get(name) || '').slice(0, 500);
+      const q = { srn: arg('srn'), field: arg('field'), value: arg('value'), cursor: arg('cursor') };
+      if ((!q.srn && !q.field) || (q.field && (!mirror.INDEX_FIELDS.includes(q.field) || !q.value.trim()))) {
+        return send(400, { error: 'Invalid search' });
+      }
+      return send(200, await mirror.search(q));
+    } catch (err) {
+      console.error('  Copia de datos no disponible:', err.message);
+      return send(503, { error: err.message, mirrorDown: true });
+    }
   }
 
   if (parsed.pathname === '/api/report') {
